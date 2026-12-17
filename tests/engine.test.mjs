@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { simulate, requiredMonthly, scenarios, addMonths, goalBRL, monthsBetween } from '../js/engine/savings.js';
 import { buildCosts } from '../js/engine/costs.js';
-import { rank, scoreCity, toCity, RELIABLE_MIN, detailCompleteness } from '../js/engine/ranking.js';
+import { rank, scoreCity, toCity, RELIABLE_MIN, detailCompleteness, reasons } from '../js/engine/ranking.js';
 import { evaluate, test as rule, flat, chancenkartePoints } from '../js/engine/routes.js';
 import { timeline } from '../js/engine/timeline.js';
 import { freshness, staleList } from '../js/engine/freshness.js';
@@ -208,4 +208,14 @@ test('custos: Working Holiday soma só 4 meses de fundos', () => {
   const c = buildCosts({ items, official: off, route: wh, city: null });
   const f = c.linhas.find(l => l.kind === 'calculado' && l.eur === 2400);
   assert.ok(f, 'linha de fundos = 2.400 €');
+});
+
+test('ranking: motivos em linguagem simples (✓ e ✗) batem com as notas', () => {
+  const c = { ags: 'x', nome: 'Teste', pop: 600000, gc_km: 0, gc_nome: 'Teste', aero_km: 140, aero_iata: 'XXX', uni_km: 2, uni_25km: 12, completeness: 47 };
+  const it = scoreCity(c, { estilo: { tamanho: 'grande' }, prioridades: { emprego: 9, aeroporto: 8, universidade: 5 } });
+  const m = reasons(it);
+  assert.ok(m.pros.includes('é cidade grande (mais vagas de emprego)'));
+  assert.ok(m.pros.some(x => x.includes('faculdade')));
+  assert.ok(m.cons.some(x => x.includes('aeroporto grande (XXX) a 140 km')));
+  assert.ok(m.semDado.includes('Clima'));
 });

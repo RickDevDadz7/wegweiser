@@ -17,7 +17,7 @@
     --warn-bg: #2D2510; --warn-line: #C48E00; --blue: #6FA4F0; --shadow: none;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font); padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 a { color: var(--blue); }
 h1, h2, h3 { line-height: 1.2; margin: 0 0 .5rem; }
@@ -27,6 +27,11 @@ small { display: block; font-size: .82rem; }
 .small { font-size: .85rem; } .muted { color: var(--muted); } .center { text-align: center; justify-content: center; } .pad { padding: 0 1rem; }
 .skip { position: absolute; left: -9999px; } .skip:focus { left: 8px; top: 8px; z-index: 99; background: var(--sign); color: #000; padding: .5rem; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+a, button, summary, .chip, .btn { touch-action: manipulation; }
+.btn, .chip, .tabs a, .theme-btn { transition: transform .12s ease, filter .12s ease; }
+.btn:active, .chip:active, .theme-btn:active { transform: scale(.96); filter: brightness(.93); }
+.tabs a:active { transform: scale(.94); }
 
 /* barra do topo: um poste com placa */
 .topbar { position: sticky; top: 0; z-index: 10; background: var(--sign); border-bottom: 3px solid var(--sign-ink); padding: calc(.45rem + env(safe-area-inset-top)) 1rem .45rem; }
@@ -200,7 +205,7 @@ body[data-view="imprimir"] main::before { display: none; }
 .card { background: color-mix(in srgb, var(--card) 94%, transparent); }
 .tabs { background: color-mix(in srgb, var(--card) 96%, transparent); }
 .sc-snow { animation: neve 38s linear infinite; }
-.tw { animation: pisca 3.2s ease-in-out infinite; }
+.sc-tw { animation: pisca 3.2s ease-in-out infinite; }
 .blink { animation: pisca 1.6s steps(2) infinite; }
 .sc-clouds { animation: nuvens 60s ease-in-out infinite alternate; }
 @keyframes neve { to { transform: translateY(1000px); } }
@@ -222,5 +227,17 @@ body[data-view="imprimir"] main::before { display: none; }
 .theme-disc svg { width: 100%; height: 100%; }
 html.vt-theme::view-transition-old(root), html.vt-theme::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html.vt-theme::view-transition-old(root) { z-index: 1; } html.vt-theme::view-transition-new(root) { z-index: 2; }
-@media (prefers-reduced-motion: reduce) { .sc-snow, .tw, .blink, .sc-clouds { animation: none; } #scene .layer { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sc-snow, .sc-tw, .blink, .sc-clouds { animation: none; } #scene .layer { transition: none; } }
 @media print { #scene, .theme-btn { display: none !important; } main::before { display: none; } }
+
+/* motivos da nota da cidade em linguagem simples */
+.why-line { display: flex; flex-wrap: wrap; gap: .25rem .4rem; margin: .35rem 0 0; font-size: .86rem; }
+.why-line span, .pro, .con { border-radius: 999px; padding: .05rem .55rem; }
+.pro { background: var(--ok-bg); color: var(--ok); } .con { background: var(--no-bg); color: var(--no); }
+.rowx { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; margin-top: .3rem; }
+.rowx details { flex: 1; } .rowx .check { margin: 0; flex: none; }
+details.como > summary, details.pend > summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+details.como ul, details.pend ul { margin: .4rem 0 .2rem; padding-left: 1.1rem; } details.como li, details.pend li { margin: .3rem 0; }
+details.pend > summary { color: var(--maybe); }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; } .filters .wide { grid-column: 1 / -1; }
+@media (min-width: 600px) { .filters { grid-template-columns: 2fr 1fr 1fr; } .filters .wide { grid-column: auto; } }

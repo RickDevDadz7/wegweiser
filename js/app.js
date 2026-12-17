@@ -3,7 +3,7 @@ import { loadCore, loadBase, loadFx } from './data.js';
 import { loadProfile, saveProfile, clearProfile, loadState, saveState, emptyProfile, getPath, setPath, exportProfile, importProfile } from './store.js';
 import { scenarios, simulate, toDate } from './engine/savings.js';
 import { buildCosts } from './engine/costs.js';
-import { rank, CRITERIA, RELIABLE_MIN, toCity, scoreCity, detailCompleteness } from './engine/ranking.js';
+import { rank, CRITERIA, RELIABLE_MIN, toCity, scoreCity, detailCompleteness, reasons } from './engine/ranking.js';
 import { recommend, CEFR } from './engine/routes.js';
 import { initTheme, setScene } from './ui/theme.js';
 import { timeline } from './engine/timeline.js';
@@ -46,13 +46,16 @@ const sign = (t, sub = '') => `<header class="sign"><h1>${t}</h1>${sub ? `<p>${s
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
 
 // ---------- cálculo do plano (usado no painel, simulador, rotas e impressão)
+const OUTRA = { ags: 'outra', name: 'Outra cidade', wg_room: null, rent_m2: null };
+const cityLabel = p => p.city.ags === 'outra' ? 'outra cidade (você digita o aluguel)' : p.cityDefault ? `${p.city.name} (padrão, troque no Plano)` : p.city.name;
 function currentRoute() {
   const id = S.route || (P?.objetivo?.rota && P.objetivo.rota !== 'decidindo' ? P.objetivo.rota : 'chancenkarte');
   return D.routes.find(r => r.id === id) || D.routes[0];
 }
 function plan() {
   const route = currentRoute();
-  const city = D.detailByAgs[S.city] || D.detail[0];
+  const city = S.city === 'outra' ? OUTRA : D.detailByAgs[S.city] || D.detail[0];
+  const cityDefault = !S.cityChosen && S.city !== 'outra';
   const costs = buildCosts({ items: D.items, official: D.official, route, city, user: S.costs, profile: P });
   const f = P?.financeiro || {};
   const fx = +S.fxManual || FX.value;
@@ -71,7 +74,7 @@ function plan() {
     fundosEUR = r.series.at(-1).saved / fx - (costs.totais.meta - comp);
   }
   const rotas = recommend(D.routes, P || emptyProfile(), D.official, { fundosEUR });
-  return { route, city, costs, inp, sc, fx, rotas, fundosEUR };
+  return { route, city, cityDefault, costs, inp, sc, fx, rotas, fundosEUR };
 }
 function gaps() { return P ? KEY_FIELDS.filter(k => { const v = getPath(P, k); return v === null || v === undefined || v === ''; }) : KEY_FIELDS; }
 const qLabel = path => BLOCKS.flatMap(b => b.qs.map(q => ({ ...q, b: b.id }))).find(q => q.p === path);
@@ -87,29 +90,35 @@ views.painel = () => {
   const p = plan(), r = p.sc.realista, g = gaps(), velhos = staleList(D.official).filter(x => x.id !== 'cambio_eur_brl_reserva');
   const prox = timeline(P.objetivo.chegada || new Date(Date.now() + 3e10), p.route.id, S.timeline).find(m => !S.done['tl:' + m.id]);
   const melhor = p.rotas[0];
-  return sign(`Olá! Rumo à Alemanha ${P.objetivo.chegada ? 'em ' + dt(P.objetivo.chegada) : ''}`, `Rota: <b>${esc(p.route.name)}</b> · Cidade de base: <b>${esc(p.city.name)}</b>`) +
+  return sign(`Olá! Rumo à Alemanha ${P.objetivo.chegada ? 'em ' + dt(P.objetivo.chegada) : ''}`, `Rota: <b>${esc(p.route.name)}</b> · Custos calculados com: <b>${esc(cityLabel(p))}</b>`) +
     updBanner() +
     `<div class="kpis">
       <div class="kpi"><small>Meta total</small><b>${eur(p.costs.totais.meta)}</b><span>${brl(p.costs.totais.meta * p.fx * (1 + (+P.financeiro.buffer_pct || 0) / 100))} com folga de ${nf(P.financeiro.buffer_pct)}%</span></div>
       <div class="kpi"><small>Prazo (realista)</small><b>${r.months == null ? 'não fecha' : r.months + ' meses'}</b><span>${r.date ? 'por volta de ' + dt(r.date) : 'aumente o aporte'}</span></div>
       <div class="kpi"><small>Guardar por mês p/ a data</small><b>${r.needMonthly == null ? '—' : brl(r.needMonthly)}</b><span>${P.objetivo.chegada ? 'para ' + dt(P.objetivo.chegada) : 'defina a data no bloco D'}</span></div>
     </div>` +
-    (p.costs.completo ? '' : card(`<p class="warnline">⚠ ${p.costs.faltando.length} custo(s) ainda sem valor: a meta está <b>abaixo</b> do real até você preencher. <a href="#plano">Completar custos →</a></p>`, 'slim')) +
-    (g.length ? card(`<p class="warnline">⚠ Perfil com lacunas: ${g.map(k => esc(qLabel(k)?.l || k)).join(' · ')}. <a href="#perfil">Ver perfil →</a></p>`, 'slim') : '') +
-    (velhos.length ? card(`<p class="warnline">⏰ Dados para reconferir: ${velhos.map(v => esc(v.label)).join(', ')}.</p>`, 'slim') : '') +
+    pendencias(p, g, velhos) +
     card(`<h2>Próximo passo</h2>${prox ? `<p class="big">${esc(prox.label)}</p><p class="muted">até ${dia(prox.date.toISOString().slice(0, 10))} ${prox.late ? '<span class="badge warn">atrasado</span>' : ''}${prox.assumption ? ' · prazo sugerido (suposição, ajuste na linha do tempo)' : ''}</p>` : '<p>Tudo marcado. 🎉</p>'}<a href="#linha">Linha do tempo →</a>`) +
-    card(`<h2>Rotas de visto pelo seu perfil</h2><ul class="rlist">${p.rotas.slice(0, 5).map(x => `<li><a href="#rotas" data-act="abrirRota" data-id="${x.id}">${esc(x.name)}</a>${pill(x.overall)}</li>`).join('')}</ul><p class="small"><a href="#rotas">Ver as ${D.routes.length} rotas</a></p><p class="muted small">${esc(D.routesDisclaimer)}</p>`) +
-    card(`<h2>Cidades mais promissoras</h2><div id="topcities"><p class="muted">Calculando com os ${'10.900'} municípios…</p></div><a href="#cidades">Ver ranking completo →</a>`) +
+    card(`<h2>Vistos que mais combinam</h2><ul class="rlist">${p.rotas.slice(0, 3).map(x => `<li><a href="#rotas" data-act="abrirRota" data-id="${x.id}">${esc(x.name)}</a>${pill(x.overall)}</li>`).join('')}</ul><p class="small"><a href="#rotas">Ver as ${D.routes.length} rotas →</a></p>`) +
+    card(`<h2>Cidades que mais combinam com você</h2><div id="topcities"><p class="muted">Calculando…</p></div><p class="small muted">${COMO_CURTO} <a href="#cidades">Ver o ranking e como a nota é feita →</a></p>`) +
     `<p class="row center"><a class="btn" href="#imprimir">🖨 Imprimir / PDF do plano</a></p>` + legal();
 };
 views.painel.after = async () => {
   if (!P) return;
   const b = await getBase();
-  const r = rank(b, P, { detail: D.detailByAgs, limit: 5 });
+  const r = rank(b, P, { detail: D.detailByAgs, limit: 3 });
   const el = $('#topcities');
-  if (el) el.innerHTML = `<ol class="clist">${r.items.map(cityRow).join('')}</ol><p class="muted small">${nf(r.total)} cidades com dados confiáveis no ranking.</p>`;
+  if (el) el.innerHTML = `<ol class="clist">${r.items.map(it => cityRow(it)).join('')}</ol>`;
 };
 
+const COMO_CURTO = 'Por enquanto a nota olha 4 coisas que existem para todas as cidades: tamanho, cidade grande perto (emprego), aeroporto e faculdades. Custo de vida ainda não entra (só temos aluguel de 3 cidades).';
+function pendencias(p, g, velhos) {
+  const itens = [];
+  if (!p.costs.completo) itens.push(`${p.costs.faltando.length} custo(s) sem valor — a meta está abaixo do real. <a href="#plano">Completar</a>`);
+  if (g.length) itens.push(`Perfil incompleto: ${g.map(k => esc(qLabel(k)?.l || k)).join(' · ')}. <a href="#perfil">Ver</a>`);
+  if (velhos.length) itens.push(`Reconferir: ${velhos.map(v => esc(v.label)).join(', ')}`);
+  return itens.length ? card(`<details class="pend"><summary>⚠ ${itens.length} pendência(s)</summary><ul>${itens.map(i => `<li>${i}</li>`).join('')}</ul></details>`, 'slim') : '';
+}
 function legal() {
   return `<footer class="legal"><p><b>Aviso:</b> o Wegweiser não é aconselhamento jurídico, financeiro ou migratório. Confirme tudo com o consulado, a Ausländerbehörde (autoridade de estrangeiros) ou um profissional. Nenhum resultado aqui significa "você será aprovado".</p><p class="by">by Riktarov</p></footer>`;
 }
@@ -158,7 +167,8 @@ views.plano = () => {
   return sign('Plano: quanto e quando', 'Simulador de poupança + montador de custos') +
     card(`<h2>Escolhas</h2><div class="grid2">
       <label class="f"><span>Rota de visto</span><select data-st="route">${D.routes.map(r => `<option value="${r.id}" ${r.id === p.route.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
-      <label class="f"><span>Cidade (com dados de detalhe)</span><select data-st="city">${D.detail.map(c => `<option value="${c.ags}" ${c.ags === p.city.ags ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label></div>`) +
+      <label class="f"><span>Cidade para calcular os custos</span><select data-st="city">${D.detail.map(c => `<option value="${c.ags}" ${c.ags === p.city.ags ? 'selected' : ''}>${esc(c.name)}${p.cityDefault && c.ags === p.city.ags ? ' (padrão)' : ''}</option>`).join('')}<option value="outra" ${p.city.ags === 'outra' ? 'selected' : ''}>Outra cidade (eu digito o aluguel)</option></select></label></div>
+      <p class="small muted">Só Berlim, Munique e Leipzig têm preço de aluguel pesquisado com fonte, por isso só elas aparecem aqui. <b>Não é recomendação.</b> Vai morar em outra? Escolha "Outra cidade" e digite o aluguel na tabela de custos. As cidades que combinam com você estão em <a href="#cidades">Cidades</a>.</p>`) +
     card(`<h2>Simulador</h2><div class="grid3">
       ${inp('financeiro.reserva_brl', 'Já guardado (R$)', 'min="0"')}
       ${inp('financeiro.aporte_brl', 'Guardo por mês (R$)', 'min="0"')}
@@ -182,16 +192,22 @@ views.plano = () => {
 };
 
 // ----- cidades (ranking de todos os municípios)
-function cityRow(it) {
-  const c = it.city, comp = it.completeness;
-  return `<li class="city"><div class="row between"><a href="#cidade/${c.ags}"><b>${esc(c.nome.split(',')[0])}</b></a><b class="score" title="nota final">${Math.round(it.final * 100)}</b></div>
-    <div class="meta">${esc(D_estado(c.uf))} · ${nf(c.pop)} hab. ${c.detail ? '<span class="tag det">detalhe</span>' : ''}</div>
-    <div class="bar" role="img" aria-label="completude dos dados ${comp}%"><i style="width:${comp}%"></i></div><small class="muted">dados ${comp}% completos · penalidade ×${nf(it.factor, 2)}</small></li>`;
+function cityRow(it, extra = '') {
+  const c = it.city, m = reasons(it);
+  return `<li class="city"><div class="row between"><a href="#cidade/${c.ags}"><b>${esc(c.nome.split(',')[0])}</b></a><b class="score" title="nota de 0 a 100">${Math.round(it.final * 100)}</b></div>
+    <div class="meta">${esc(D_estado(c.uf))} · ${nf(c.pop)} hab.${c.detail ? ' · <span class="tag det">aluguel pesquisado</span>' : ''}</div>
+    <p class="why-line">${m.pros.length ? m.pros.map(x => `<span class="pro">✓ ${esc(x)}</span>`).join('') : ''}${m.cons.map(x => `<span class="con">✗ ${esc(x)}</span>`).join('')}</p>${extra}</li>`;
 }
 let D_estado = uf => uf;
-views.cidades = () => sign('Cidades', 'Todos os municípios da Alemanha, ranqueados pelo seu perfil') +
-  card(`<div class="grid3">
-    <label class="f"><span>Buscar</span><input type="search" value="${esc(S.q || '')}" data-st="q" placeholder="nome da cidade"></label>
+views.cidades = () => sign('Cidades', 'As 10.943 cidades da Alemanha, da que mais combina com você para a que menos') +
+  card(`<details class="como"><summary>Como a nota é feita (toque para ver)</summary><ul>
+    <li><b>Nota de 0 a 100</b> = o quanto a cidade combina com o que <b>você</b> marcou como importante na entrevista (bloco I).</li>
+    <li><b>Hoje entram 4 coisas</b>, porque só elas têm dado oficial para todas as cidades: tamanho da cidade, distância até uma cidade grande (onde há mais emprego), aeroporto grande perto e faculdades perto.</li>
+    <li><b>Ainda não entram</b> (sem dado aberto confiável): custo de vida, clima, segurança, comunidade brasileira. Por isso cidades grandes com aeroporto saem na frente — o ranking ainda não sabe se a cidade é cara.</li>
+    <li><b>Aluguel pesquisado</b> só existe para Berlim, Munique e Leipzig, as 3 escolhidas para testar a pesquisa detalhada. Elas não foram escolhidas pelo seu perfil.</li>
+    <li>Abaixo de cada cidade: <span class="pro">✓</span> o que puxou a nota para cima e <span class="con">✗</span> o que puxou para baixo.</li></ul></details>`, 'slim') +
+  card(`<div class="filters">
+    <label class="f wide"><span>Buscar</span><input type="search" value="${esc(S.q || '')}" data-st="q" placeholder="nome da cidade"></label>
     <label class="f"><span>Estado</span><select data-st="uf"><option value="">Todos</option>${BASE ? Object.entries(BASE.estados).map(([k, v]) => `<option value="${k}" ${S.uf === k ? 'selected' : ''}>${esc(v)}</option>`).join('') : ''}</select></label>
     <label class="f"><span>Tamanho</span><select data-st="size">${[['', 'Todos'], ['grande', '100 mil+'], ['media', '20–100 mil'], ['pequena', 'até 20 mil']].map(([k, v]) => `<option value="${k}" ${(S.size || '') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
     <label class="check"><input type="checkbox" data-st="allData" ${S.allData ? '' : 'checked'}> Mostrar só cidades com dados confiáveis (≥ ${RELIABLE_MIN}% completos)</label>
@@ -204,13 +220,13 @@ views.cidades.after = async () => {
   const prof = P || await example();
   const r = rank(b, prof, { detail: D.detailByAgs, onlyReliable: !S.allData, state: S.uf || '', size: S.size || '', query: S.q || '', limit: S.limit || 50 });
   const w = Object.entries(r.weights).filter(([, x]) => x > 0);
-  $('#rank').innerHTML = card(`<p class="small">Pesos (do seu perfil${P ? '' : ' de exemplo'}): ${w.map(([k, x]) => `${esc(CRITERIA[k].label)} <b>${x}</b>`).join(' · ')}. Critérios sem dado aberto ainda: ${Object.entries(CRITERIA).filter(([k, c]) => c.score({}, prof) === null && r.weights[k] > 0 && !['custo', 'emprego', 'universidade', 'aeroporto', 'tamanho'].includes(k)).map(([, c]) => esc(c.label)).join(', ') || 'nenhum'} — ficam de fora e aparecem como "sem dado". <a href="#fontes">Como calculamos</a></p>`, 'slim') +
-    `<p class="muted pad">${nf(r.total)} cidades no filtro de ${nf(b.rows.length)} municípios.</p><ol class="clist">${r.items.map(it => cityRow(it).replace('</li>', `<details><summary>Por que essa nota?</summary>${explain(it)}</details><label class="check small"><input type="checkbox" data-cmp="${it.city.ags}" ${(S.compare || []).includes(it.city.ags) ? 'checked' : ''}> comparar</label></li>`)).join('')}</ol>
+  const usados = w.filter(([k]) => ['emprego', 'universidade', 'aeroporto', 'tamanho', 'custo'].includes(k));
+  $('#rank').innerHTML = `<p class="muted pad small">${P ? 'Pelo seu perfil' : 'Com o perfil de exemplo (faça a entrevista para usar o seu)'} · importância que você deu: ${usados.map(([k, x]) => `${esc(CRITERIA[k].label.replace(' (proxy)', ''))} ${x}/10`).join(' · ')} · ${nf(r.total)} cidades no filtro</p><ol class="clist">${r.items.map(it => cityRow(it, `<div class="small rowx"><details><summary>Ver a conta</summary>${explain(it)}</details><label class="check small"><input type="checkbox" data-cmp="${it.city.ags}" ${(S.compare || []).includes(it.city.ags) ? 'checked' : ''}> comparar</label></div>`)).join('')}</ol>
     ${r.total > r.items.length ? '<p class="center"><button class="btn" data-act="mais">Mostrar mais 50</button></p>' : ''}`;
 };
 function explain(it) {
   return `<table class="why"><thead><tr><th>Critério</th><th>Peso</th><th>Nota</th><th>Motivo</th></tr></thead><tbody>${it.parts.map(p => `<tr class="${p.score == null ? 'nodata' : ''}"><td>${esc(p.label)}</td><td>${p.weight}</td><td>${p.score == null ? '—' : Math.round(p.score * 100)}</td><td>${esc(p.why)}</td></tr>`).join('')}</tbody></table>
-  <p class="small">Média ponderada ${Math.round(it.raw * 100)} × penalidade de dados ${nf(it.factor, 2)} (0,7 + 0,3 × ${it.completeness}%) = <b>${Math.round(it.final * 100)}</b>.</p>`;
+  <p class="small">Média das notas, pesada pela importância que você deu: ${Math.round(it.raw * 100)}. Como faltam dados (só ${it.completeness}% dos dados planejados existem para esta cidade), a nota é reduzida um pouco: × ${nf(it.factor, 2)} = <b>${Math.round(it.final * 100)}</b>.</p>`;
 }
 
 views.cidade = (ags) => `<div id="cdet"><p class="muted pad">Carregando…</p></div>`;
@@ -224,17 +240,17 @@ views.cidade.after = async (ags) => {
   const fm = b.field_meta, d = c.detail;
   const lin = (l, v, m) => `<li><span>${l}</span><b>${v}</b>${m ? `<small>${src(m.source_id)} · ${dia(m.retrieved_at)} · confiança ${CONF[m.confidence]}${m.estimated ? ' · estimado' : ''}</small>` : ''}</li>`;
   el.innerHTML = sign(esc(c.nome), `${esc(b.estados[c.uf])} · distrito ${esc(b.distritos[c.kreis] || c.kreis)}`) +
-    card(`<h2>Camada Base</h2><ul class="kv">${lin('População', nf(c.pop), fm.pop)}${lin('Área', nf(c.area_km2, 1) + ' km²', fm.area_km2)}${lin('Densidade', nf(c.dens) + ' hab/km²', fm.dens)}
+    card(`<h2>Dados da cidade</h2><ul class="kv">${lin('População', nf(c.pop), fm.pop)}${lin('Área', nf(c.area_km2, 1) + ' km²', fm.area_km2)}${lin('Densidade', nf(c.dens) + ' hab/km²', fm.dens)}
       ${lin('Urbanização', ({ 1: 'densa', 2: 'média', 3: 'baixa' })[c.urb] || '—', fm.urb)}${lin('Cidade grande mais perto', c.gc_km === 0 ? 'é a própria' : `${esc(c.gc_nome)} · ${c.gc_km} km`, fm.gc_km)}
       ${lin('Aeroporto grande', `${esc(c.aero_iata)} · ${c.aero_km} km`, fm.aero_km)}${lin('Hochschule mais perto', `${c.uni_km} km (${c.uni_25km} a até 25 km)`, fm.uni_km)}</ul>
       <p class="small">Dados ${detailCompleteness(c)}% completos. Faltam no pipeline: aluguel por município, clima, desemprego, serviços, internet, transporte e comunidade brasileira.</p>`) +
-    (d ? card(`<h2>Camada Detalhe</h2><ul class="kv">
+    (d ? card(`<h2>Pesquisa detalhada</h2><ul class="kv">
       <li><span>Quarto em WG</span><b>${val(d.wg_room, x => eur(x))}</b><small>${src(d.wg_room.source_id)} ${stamp(d.wg_room)}<br>${esc(d.wg_room.notes)}</small></li>
       <li><span>Aluguel frio por m²</span><b>${val(d.rent_m2, x => eur(x, 2))}</b><small>${src(d.rent_m2.source_id)} ${stamp(d.rent_m2)}<br>${esc(d.rent_m2.notes)}</small></li>
       <li><span>Ausländerbehörde</span><b>${val(d.auslaenderbehoerde)}</b><small>${esc(d.auslaenderbehoerde.notes)}</small></li>
       <li><span>Comunidade brasileira</span><b>${val(d.brazilian_community)}</b><small>${esc(d.brazilian_community.notes)}</small></li>
-      <li><span>Observações</span><b>${d.highlights.map(esc).join(' · ')}</b><small>hipóteses, sem número</small></li></ul>`) : card('<p class="muted">Esta cidade ainda não tem Camada Detalhe. Se ela aparecer entre as melhores do seu ranking, vale aprofundar (Onda 3).</p>', 'slim')) +
-    card(`<h2>Nota pelo seu perfil: ${Math.round(it.final * 100)}</h2>${explain({ ...it, city: c })}`);
+      <li><span>Observações</span><b>${d.highlights.map(esc).join(' · ')}</b><small>hipóteses, sem número</small></li></ul>`) : card('<p class="muted">Esta cidade ainda não tem pesquisa detalhada (aluguel, quarto em WG). Por enquanto só Berlim, Munique e Leipzig têm.</p>', 'slim')) +
+    card(`<h2>Nota pelo seu perfil: ${Math.round(it.final * 100)}</h2>${(m => `<p class="why-line">${m.pros.map(x => `<span class="pro">✓ ${esc(x)}</span>`).join('')}${m.cons.map(x => `<span class="con">✗ ${esc(x)}</span>`).join('')}</p>${m.semDado.length ? `<p class="small muted">Não entrou (sem dado ainda): ${m.semDado.map(esc).join(', ')}.</p>` : ''}`)(reasons(it))}<details><summary>Ver a conta</summary>${explain({ ...it, city: c })}</details>`);
 };
 
 views.comparar = () => `<div id="cmp"><p class="muted pad">Carregando…</p></div>`;
@@ -365,7 +381,7 @@ views.imprimir = () => {
   const p = plan(), r = p.sc.realista;
   setTimeout(() => window.print(), 400);
   return sign('Meu plano — Wegweiser', `Gerado em ${new Date().toLocaleDateString('pt-BR')}`) +
-    card(`<h2>Resumo</h2><ul class="kv"><li><span>Rota</span><b>${esc(p.route.name)}</b></li><li><span>Cidade de base</span><b>${esc(p.city.name)}</b></li>
+    card(`<h2>Resumo</h2><ul class="kv"><li><span>Rota</span><b>${esc(p.route.name)}</b></li><li><span>Cidade dos custos</span><b>${esc(cityLabel(p))}</b></li>
     <li><span>Meta</span><b>${eur(p.costs.totais.meta)} (${brl(p.costs.totais.meta * p.fx)})</b></li><li><span>Prazo realista</span><b>${r.months ?? '—'} meses (${dt(r.date)})</b></li>
     <li><span>Aporte p/ a data</span><b>${brl(r.needMonthly)}</b></li><li><span>Custos faltando</span><b>${p.costs.faltando.length}</b></li></ul>`) +
     card(`<h2>Custos</h2><ul class="kv">${p.costs.linhas.map(l => `<li><span>${esc(l.label)}</span><b>${l.eur == null ? 'faltando' : eur(l.eur)}</b></li>`).join('')}</ul>`) +
@@ -431,7 +447,7 @@ document.addEventListener('change', async e => {
     setPath(P, t.dataset.path, v); persist(); render(true); return;
   }
   if (t.dataset.cost) { const v = t.value === '' ? undefined : +t.value; if (v === undefined) delete S.costs[t.dataset.cost]; else S.costs[t.dataset.cost] = v; persist(); render(true); return; }
-  if (t.dataset.st) { const k = t.dataset.st; S[k] = t.type === 'checkbox' ? (k === 'allData' ? !t.checked : t.checked) : t.value; if (['q', 'uf', 'size', 'allData'].includes(k)) S.limit = 50; persist(); render(true); return; }
+  if (t.dataset.st) { const k = t.dataset.st; S[k] = t.type === 'checkbox' ? (k === 'allData' ? !t.checked : t.checked) : t.value; if (k === 'city') S.cityChosen = true; if (['q', 'uf', 'size', 'allData'].includes(k)) S.limit = 50; persist(); render(true); return; }
   if (t.dataset.done) { S.done[t.dataset.done] = t.checked; if (!t.checked) delete S.done[t.dataset.done]; persist(); render(true); return; }
   if (t.dataset.tl) { S.timeline[t.dataset.tl] = +t.value; persist(); render(true); return; }
   if (t.dataset.cmp) { const s = new Set(S.compare || []); if (t.checked) { if (s.size >= 3) { t.checked = false; toast('Máximo de 3 cidades'); return; } s.add(t.dataset.cmp); } else s.delete(t.dataset.cmp); S.compare = [...s]; persist(); render(true); }

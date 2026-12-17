@@ -22,7 +22,7 @@ function stars(seed, n = 70, maxY = 420) {
   const r = rnd(seed); let s = '';
   for (let i = 0; i < n; i++) {
     const x = r() * 1000, y = r() * maxY, z = r() * 1.6 + .5, tw = r() < .3;
-    s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${z.toFixed(1)}" fill="#fff" ${tw ? `class="tw" style="animation-delay:${(r() * 4).toFixed(1)}s"` : `opacity="${(.5 + r() * .5).toFixed(2)}"`}/>`;
+    s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${z.toFixed(1)}" fill="#fff" ${tw ? `class="sc-tw" style="animation-delay:${(r() * 4).toFixed(1)}s"` : `opacity="${(.5 + r() * .5).toFixed(2)}"`}/>`;
   }
   return `<g class="sc-stars">${s}</g>`;
 }
@@ -180,7 +180,7 @@ function natal() {
   const id = 'sc' + (++uid);
   const stall = (x, y, c1, c2) => `<g transform="translate(${x} ${y})"><rect x="0" y="-46" width="90" height="46" fill="#3A2A2A"/><path d="M-10 -46 L45 -84 L100 -46 Z" fill="${c1}"/><path d="M-10 -46 L45 -84 L100 -46" fill="none" stroke="#fff" stroke-width="6"/>
     <rect x="6" y="-40" width="78" height="22" fill="#FFC56B" opacity=".85" class="lit"/><rect x="0" y="-18" width="90" height="18" fill="${c2}"/></g>`;
-  const lights = (x0, x1, y, sag) => { let s = `<path d="M${x0} ${y} Q${(x0 + x1) / 2} ${y + sag} ${x1} ${y}" stroke="#3B3B4F" stroke-width="2" fill="none"/>`; for (let i = 1; i < 10; i++) { const t = i / 10, x = x0 + (x1 - x0) * t, yy = y + 2 * sag * t * (1 - t); s += `<circle cx="${x}" cy="${yy}" r="4" fill="${['#FFD36B', '#FF7A6B', '#9EE07A', '#7EC8FF'][i % 4]}" class="tw" style="animation-delay:${(i * .37).toFixed(2)}s"/>`; } return s; };
+  const lights = (x0, x1, y, sag) => { let s = `<path d="M${x0} ${y} Q${(x0 + x1) / 2} ${y + sag} ${x1} ${y}" stroke="#3B3B4F" stroke-width="2" fill="none"/>`; for (let i = 1; i < 10; i++) { const t = i / 10, x = x0 + (x1 - x0) * t, yy = y + 2 * sag * t * (1 - t); s += `<circle cx="${x}" cy="${yy}" r="4" fill="${['#FFD36B', '#FF7A6B', '#9EE07A', '#7EC8FF'][i % 4]}" class="sc-tw" style="animation-delay:${(i * .37).toFixed(2)}s"/>`; } return s; };
   return `<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   ${sky(id, true)}${stars(55)}${moon(id, 320, 110)}
   <g fill="#1E2540"><rect x="80" y="260" width="140" height="200"/><path d="M80 260 L150 200 L220 260 Z"/><rect x="760" y="280" width="160" height="180"/><path d="M760 280 L840 214 L920 280 Z"/></g>
@@ -188,7 +188,7 @@ function natal() {
   <g fill="#FFD36B" opacity=".55">${[100, 140, 180, 780, 820, 860, 900].map((x, i) => `<rect x="${x}" y="${300 + (i % 2) * 50}" width="14" height="20"/>`).join('')}</g>
   <path d="M630 460 L680 300 L730 460 Z" fill="#1F5A3A"/><path d="M640 400 L680 260 L720 400 Z" fill="#23673F"/><path d="M652 340 L680 220 L708 340 Z" fill="#2A7548"/>
   <path d="M680 206 l5 12 h13 l-10 8 l4 13 l-12 -8 l-12 8 l4 -13 l-10 -8 h13 Z" fill="#FFD36B"/>
-  <g>${[[660, 300], [700, 330], [650, 380], [705, 410], [680, 440], [668, 260]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" fill="${['#FF7A6B', '#FFD36B', '#7EC8FF'][i % 3]}" class="tw" style="animation-delay:${i * .5}s"/>`).join('')}</g>
+  <g>${[[660, 300], [700, 330], [650, 380], [705, 410], [680, 440], [668, 260]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" fill="${['#FF7A6B', '#FFD36B', '#7EC8FF'][i % 3]}" class="sc-tw" style="animation-delay:${i * .5}s"/>`).join('')}</g>
   <rect y="460" width="1000" height="540" fill="#E6ECF7"/>
   ${stall(240, 470, '#B23A3A', '#7A2424')}${stall(370, 470, '#2E6B45', '#1E4A2F')}${stall(780, 480, '#B23A3A', '#7A2424')}
   ${lights(220, 480, 360, 40)}${lights(520, 820, 370, 36)}

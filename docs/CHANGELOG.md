@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-17
+- fix: tabelas (custos, comparar, fontes) piscavam — a animação das estrelas usava a classe `tw`, já usada nas tabelas. Agora `sc-tw`.
+- fix: retângulo ao tocar nos botões no Android (tap highlight) removido; botões afundam de leve ao tocar.
+- feat: cada cidade mostra em linguagem simples por que ganhou a nota (✓ o que ajudou, ✗ o que atrapalhou); "Como a nota é feita" explica que hoje só 4 critérios têm dado para todas as cidades.
+- feat: Berlim deixa de parecer recomendação: o painel mostra "Custos calculados com: Berlim (padrão)"; o Plano explica por que só Berlim, Munique e Leipzig têm aluguel pesquisado e ganha "Outra cidade (eu digito o aluguel)".
+- ui: painel mais curto (pendências juntas num item que abre, 3 vistos e 3 cidades), filtros de cidades em 2 colunas, nomes sem jargão ("Dados da cidade", "Pesquisa detalhada").
+
 ## 0.2.0 — 2026-12-17
 - feat: 19 rotas para a Alemanha (antes 4): Working Holiday, Au-pair, curso de alemão, busca de vaga de faculdade e de Ausbildung, Fachkraft, profissional experiente, TI sem diploma, parceria de reconhecimento, pesquisa, voluntariado, negócio próprio/freelancer, reunião familiar, cidadania alemã por descendência e cidadania europeia. Agrupadas por tipo, cada uma abre e fecha.
 - feat: paisagens da Alemanha desenhadas em SVG (6 de dia, 6 de noite) que trocam conforme a página: castelo nos Alpes, lago alpino, vale do Reno / catedral de Colônia, Portão de Brandemburgo, Floresta Negra / mercado de Natal, porto de Hamburgo. À noite: céu estrelado, lua e neve caindo.
