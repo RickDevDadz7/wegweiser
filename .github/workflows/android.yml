@@ -49,4 +49,4 @@ jobs:
           (cd www && zip -qr ../wegweiser-web.zip .)
           gh release upload apk wegweiser-web.zip --clobber
           # o app lê estes números: versão nova, APK mínimo exigido e a conferência do arquivo
-          gh release edit apk --notes "Atualizado sozinho a cada mudança no app. build: ${{ github.run_number }} min: $(cat scripts/apk-min.txt) sha: $(sha256sum wegweiser-web.zip | cut -d' ' -f1)"
+          gh release edit apk --notes "Atualizado sozinho a cada mudança no app. versao: $(node -p "require('./package.json').version") build: ${{ github.run_number }} min: $(cat scripts/apk-min.txt) sha: $(sha256sum wegweiser-web.zip | cut -d' ' -f1)"

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1 — 2026-12-17
+- fix: o aviso de atualização mostrava o número do build do GitHub ("versão 3", "usar versão 3") em vez da versão do app. Agora o GitHub publica a versão junto (`versao: 0.4.1`) e o aviso e a tela Sobre mostram "Nova versão do Wegweiser: 0.4.1 · Você está na 0.4.0" e o botão "Usar a 0.4.1". O build fica só como número interno em Sobre.
+
 ## 0.4.0 — 2026-12-17
 - data: clima de 10.939 cidades (DWD, médias 1991–2020 da estação mais perto: temperatura do ano, de janeiro e julho, sol, chuva, dias de calor e de geada).
 - data: aluguel frio médio por m² de 9.589 cidades (Zensus 2022, quadrículas de 1 km juntadas por cidade; conferido: até ~2% do número oficial de Berlim, Munique, Frankfurt e Stuttgart).

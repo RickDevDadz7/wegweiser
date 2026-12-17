@@ -1,5 +1,5 @@
 // Service worker: app funciona offline e se atualiza sozinho. Mude VERSION a cada publicação.
-const VERSION = 'wegweiser-v0.4.0';
+const VERSION = 'wegweiser-v0.4.1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'assets/css/app.css', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'js/app.js', 'js/data.js', 'js/store.js', 'js/update.js', 'js/ui/chart.js', 'js/ui/interview.js', 'js/ui/scenes.js', 'js/ui/theme.js',
   'js/engine/savings.js', 'js/engine/costs.js', 'js/engine/ranking.js', 'js/engine/routes.js', 'js/engine/timeline.js', 'js/engine/freshness.js',

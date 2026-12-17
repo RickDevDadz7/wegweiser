@@ -10,7 +10,7 @@ import { timeline } from './engine/timeline.js';
 import { freshness, staleList } from './engine/freshness.js';
 import { BLOCKS, KEY_FIELDS, nsLabel, NS_VALUE } from './ui/interview.js';
 import { savingsChart } from './ui/chart.js';
-import { NATIVE, UPD, updNew, updAuto, updStart, updCheck, updOpen, updDismiss, updDismissed, onUpdate, registerSW } from './update.js';
+import { NATIVE, UPD, updLabel, updNew, updAuto, updStart, updCheck, updOpen, updDismiss, updDismissed, onUpdate, registerSW } from './update.js';
 
 const $ = s => document.querySelector(s);
 const view = $('#view');
@@ -384,17 +384,17 @@ views.mais = () => sign('Mais') + `<nav class="menu">${[
 
 function updBanner() {
   if (!updNew() || (updAuto() && !UPD.ready) || updDismissed()) return '';
-  return card(`<div class="row between"><div><b>Nova versão do Wegweiser</b><br><small class="muted">${UPD.ready ? 'Já foi baixada. Entra sozinha na próxima vez que abrir.' : 'Baixe e instale por cima: seus dados continuam.'}</small></div>
-    <div class="row"><button class="btn small primary" data-act="updGet">${UPD.ready ? 'Usar agora' : 'Atualizar'}</button><button class="btn small ghost" data-act="updNo" aria-label="Agora não">×</button></div></div>`, 'upd');
+  return card(`<div class="row between"><div><b>Nova versão do Wegweiser: ${esc(updLabel())}</b><br><small class="muted">Você está na ${esc(D.meta.version)}.</small><br><small class="muted">${UPD.ready ? 'Já foi baixada. Entra sozinha na próxima vez que abrir.' : 'Baixe e instale por cima: seus dados continuam.'}</small></div>
+    <div class="row"><button class="btn small primary" data-act="updGet">${UPD.ready ? 'Usar a ' + esc(updLabel()) : 'Atualizar'}</button><button class="btn small ghost" data-act="updNo" aria-label="Agora não">×</button></div></div>`, 'upd');
 }
 views.sobre = () => {
   const botao = !NATIVE ? '<p class="small">No navegador o app se atualiza sozinho: a cada abertura ele confere a versão no servidor.</p>'
     : !updNew() ? '<button class="btn" data-act="updCheck">Procurar atualização</button>'
-      : UPD.ready ? '<button class="btn primary" data-act="updGet">Usar agora</button><small class="muted"> Já foi baixada. Entra sozinha na próxima vez que abrir.</small>'
+      : UPD.ready ? `<button class="btn primary" data-act="updGet">Usar a ${esc(updLabel())}</button><small class="muted"> Já foi baixada. Entra sozinha na próxima vez que abrir.</small>`
         : updAuto() ? '<button class="btn" data-act="updCheck">Procurar atualização</button><small class="muted"> O app baixa sozinho quando tiver internet.</small>'
           : '<button class="btn primary" data-act="updGet">Baixar atualização</button><small class="muted"> Abra o arquivo e toque em Atualizar: seus dados continuam.</small>';
   return sign('Sobre o Wegweiser', '"Wegweiser" é a placa de sinalização em alemão.') +
-    card(`<h2>Versão</h2><p>App ${esc(D.meta.version)} · dados de ${dia(D.meta.data_version)}${NATIVE && UPD.mine ? ` · pacote ${UPD.mine}` : ''}${updNew() ? ` · <b>versão ${UPD.latest} disponível</b>` : ''}</p>${botao}`) +
+    card(`<h2>Versão</h2><p>Você está na versão <b>${esc(D.meta.version)}</b> · dados de ${dia(D.meta.data_version)}${updNew() ? ` · <b>versão ${esc(updLabel())} disponível</b>` : ''}</p>${NATIVE && UPD.mine ? `<p class="small muted">Build ${UPD.mine} (número interno do GitHub)</p>` : ''}${botao}`) +
     card(`<h2>Privacidade</h2><p>Seu perfil fica só neste aparelho (localStorage). O app só acessa a internet para buscar os próprios arquivos e o câmbio do BCE.</p>`) + legal();
 };
 

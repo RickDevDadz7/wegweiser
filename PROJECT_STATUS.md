@@ -1,6 +1,6 @@
 # PROJECT_STATUS — Wegweiser
 
-Atualizado: 2026-12-17 · Skill: Software Lab · Versão: 0.4.0 · Repo: https://github.com/RickDevDadz7/wegweiser (público)
+Atualizado: 2026-12-17 · Skill: Software Lab · Versão: 0.4.1 · Repo: https://github.com/RickDevDadz7/wegweiser (público)
 
 ## Pronto [V]
 - Motores com testes (28/28): poupança, custos, ranking, rotas, linha do tempo, validade.

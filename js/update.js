@@ -9,7 +9,7 @@ const REL = 'https://github.com/RickDevDadz7/wegweiser/releases/download/apk/';
 export const UPD = {
   apk: REL + 'wegweiser.apk', web: REL + 'wegweiser-web.zip',
   api: 'https://api.github.com/repos/RickDevDadz7/wegweiser/releases/tags/apk',
-  KEY: 'ww:upd', mine: 0, latest: 0, min: 0, sha: '', ready: '', busy: false, needApk: false,
+  KEY: 'ww:upd', mine: 0, latest: 0, latestVer: '', min: 0, sha: '', ready: '', busy: false, needApk: false,
 };
 const OTA = () => window.Capacitor?.Plugins?.CapacitorUpdater;
 let paint = () => { };
@@ -40,10 +40,10 @@ export async function updCheck(force = false) {
       const j = await (await fetch(UPD.api, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' })).json();
       const pega = re => (re.exec(j?.body || '') || [])[1];
       const b = +pega(/build:\s*(\d+)/) || 0;
-      if (b) { c = { ...c, t: Date.now(), b, m: +pega(/min:\s*(\d+)/) || 0, s: pega(/sha:\s*([0-9a-f]{64})/) || '' }; localStorage.setItem(UPD.KEY, JSON.stringify(c)); }
+      if (b) { c = { ...c, t: Date.now(), b, v: pega(/versao:\s*(\d+(?:\.\d+)*)/) || '', m: +pega(/min:\s*(\d+)/) || 0, s: pega(/sha:\s*([0-9a-f]{64})/) || '' }; localStorage.setItem(UPD.KEY, JSON.stringify(c)); }
     } catch (e) { }
   }
-  UPD.latest = +c.b || 0; UPD.min = +c.m || 0; UPD.sha = c.s || '';
+  UPD.latest = +c.b || 0; UPD.latestVer = c.v || ''; UPD.min = +c.m || 0; UPD.sha = c.s || '';
   if (updNew()) await download();
   if (updNew() || force) paint();
 }
@@ -73,6 +73,9 @@ export async function updOpen() {
 }
 
 export function updDismiss() { const c = saved(); c.no = UPD.latest; localStorage.setItem(UPD.KEY, JSON.stringify(c)); }
+// nome da versão nova para mostrar na tela (ex.: 0.4.1); o número do build só se a versão não vier
+export const updLabel = () => UPD.latestVer || `build ${UPD.latest}`;
+
 export const updDismissed = () => saved().no === UPD.latest;
 
 // --- site (PWA): registra o service worker e recarrega quando chega versão nova
