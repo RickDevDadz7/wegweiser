@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { simulate, requiredMonthly, scenarios, addMonths, goalBRL, monthsBetween } from '../js/engine/savings.js';
 import { buildCosts } from '../js/engine/costs.js';
-import { rank, scoreCity, toCity, RELIABLE_MIN, detailCompleteness, reasons } from '../js/engine/ranking.js';
+import { rank, scoreCity, toCity, RELIABLE_MIN, detailCompleteness, reasons, CRITERIA } from '../js/engine/ranking.js';
 import { evaluate, test as rule, flat, chancenkartePoints } from '../js/engine/routes.js';
 import { timeline } from '../js/engine/timeline.js';
 import { freshness, staleList } from '../js/engine/freshness.js';
@@ -174,15 +174,15 @@ test('validade: câmbio vence em 1 dia, regra legal em 730', () => {
   assert.ok(staleList(official, hoje).some(x => x.id === 'cambio_eur_brl_reserva'));
 });
 
-test('rotas: Working Holiday — idade 18–30, fundos de 4 meses (2.400 €)', () => {
+test('rotas: Working Holiday — idade 18–30, fundos de 3 meses (1.326 €, embaixada no Brasil)', () => {
   const routes = ler('data/visas/routes.json').routes, off = ler('data/costs/official.json').values;
   const wh = routes.find(r => r.id === 'workingholiday');
   const jovem = { pessoal: { idade: 25, wh_usado: false } };
-  const ev = evaluate(wh, jovem, off, { fundosEUR: 2400 });
+  const ev = evaluate(wh, jovem, off, { fundosEUR: 1326 });
   assert.equal(ev.reqs.find(r => r.id === 'idade').status, 'atende');
   assert.equal(ev.reqs.find(r => r.id === 'primeira').status, 'atende');
   assert.equal(ev.reqs.find(r => r.id === 'fundos').status, 'atende');
-  assert.equal(evaluate(wh, jovem, off, { fundosEUR: 2399 }).reqs.find(r => r.id === 'fundos').status, 'falta');
+  assert.equal(evaluate(wh, jovem, off, { fundosEUR: 1325 }).reqs.find(r => r.id === 'fundos').status, 'falta');
   const velho = evaluate(wh, { pessoal: { idade: 31 } }, off, {});
   assert.equal(velho.reqs.find(r => r.id === 'idade').status, 'falta');
   assert.equal(velho.overall, 'falta');
@@ -202,12 +202,22 @@ test('rotas: todas têm fonte cadastrada, categoria e nunca dizem "aprovado"', (
   }
 });
 
-test('custos: Working Holiday soma só 4 meses de fundos', () => {
+test('custos: Working Holiday soma só 3 meses de fundos', () => {
   const items = ler('data/costs/items.json').items, off = ler('data/costs/official.json').values;
   const wh = ler('data/visas/routes.json').routes.find(r => r.id === 'workingholiday');
   const c = buildCosts({ items, official: off, route: wh, city: null });
-  const f = c.linhas.find(l => l.kind === 'calculado' && l.eur === 2400);
-  assert.ok(f, 'linha de fundos = 2.400 €');
+  const f = c.linhas.find(l => l.kind === 'calculado' && l.eur === 1326);
+  assert.ok(f, 'linha de fundos = 1.326 €');
+});
+
+test('rotas: provas de dinheiro aceitas têm fonte; Chancenkarte aceita extrato', () => {
+  const rf = ler('data/visas/routes.json'), fontes = ler('data/sources.json').sources;
+  for (const r of rf.routes) if (r.funds_proof) {
+    assert.ok(fontes[r.funds_proof.source_id], `${r.id}: fonte da prova`);
+    assert.ok(r.funds_proof.forms.length >= 2, `${r.id}: formas`);
+  }
+  const ck = rf.routes.find(r => r.id === 'chancenkarte');
+  assert.ok(ck.funds_proof.forms.some(f => f.toLowerCase().includes('extrato')));
 });
 
 test('ranking: motivos em linguagem simples (✓ e ✗) batem com as notas', () => {
@@ -258,4 +268,41 @@ test('base: clima, aluguel e desemprego chegaram para as grandes cidades', { ski
   assert.ok(c.desemprego > 0 && c.desemprego < 20);
   const comDesemprego = new Set(b.rows.filter(r => r[b.fields.indexOf('desemprego')] != null).map(r => r[3]));
   assert.equal(comDesemprego.size, Object.keys(b.distritos).length);
+});
+
+test('empregos: áreas do app = áreas do script da base', async () => {
+  const { AREAS } = await import('../js/engine/jobs.js');
+  const py = readFileSync(new URL('../scripts/extras.py', import.meta.url), 'utf8');
+  const bloco = py.slice(py.indexOf('AREAS = {'), py.indexOf('}', py.indexOf('AREAS = {')) + 1);
+  for (const [id, a] of Object.entries(AREAS)) assert.ok(bloco.includes(`'${id}': [${a.k.map(k => `'${k}'`).join(', ')}]`), `área ${id}`);
+});
+
+test('empregos: com área TI, distrito que contrata mais em TI ganha; palpite pelo texto livre', async () => {
+  const { setJobs, areaOf } = await import('../js/engine/jobs.js');
+  assert.equal(areaOf({ formacao: { area: 'vou trabalhar com Python' } }).id, 'ti');
+  assert.equal(areaOf({ formacao: { area: 'vou trabalhar com Python' } }).palpite, true);
+  assert.equal(areaOf({ formacao: { area_trabalho: 'saude', area: 'Python' } }).id, 'saude');
+  assert.equal(areaOf({ formacao: { area_trabalho: 'outra', area: 'Python' } }), null);
+  setJobs({ areas: { ti: ['43'] }, nacional: { ti: 0.04 }, kreise: {
+    A: { tot: [500000, 60000], ti: [40000, 8000, 9000] },
+    B: { tot: [60000, 6000], ti: [600, 90, 9100] } } });
+  const base = { gc_km: 20, gc_nome: 'X', desemprego: 4 };
+  const p = { formacao: { area_trabalho: 'ti' }, prioridades: { emprego: 9 } };
+  const a = CRITERIA.emprego.score({ ...base, kreis: 'A' }, p), b = CRITERIA.emprego.score({ ...base, kreis: 'B' }, p);
+  assert.ok(a.s > b.s + 0.3, `A ${a.s} x B ${b.s}`);
+  assert.ok(a.why.includes('8.000 contratações'));
+  assert.ok(b.short.startsWith('poucas'));
+  // sem área: volta para desemprego + distância
+  assert.ok(CRITERIA.emprego.score({ ...base, kreis: 'A' }, {}).why.includes('sem área'));
+  setJobs(null);
+});
+
+test('WG estimado: reta com as cidades pesquisadas, nunca abaixo do mais barato', async () => {
+  const { fitWg, estimateWg } = await import('../js/engine/wgestimate.js');
+  const pts = [[6, 350], [7, 400], [8, 480], [9, 560], [10, 610], [13, 850]].map(([m2, wg]) => ({ m2, wg }));
+  const f = fitWg(pts);
+  assert.ok(f.r2 > 0.9 && f.n === 6);
+  assert.equal(estimateWg(f, 3), 350); // fora da faixa: piso
+  assert.ok(Math.abs(estimateWg(f, 9) - 560) <= 40);
+  assert.equal(fitWg(pts.slice(0, 3)), null); // poucas cidades: não estima
 });

@@ -207,13 +207,13 @@
    "notes": "Taxa de referência do BCE de 16/12/2026. O app busca a do dia quando tem internet. Banco e casa de câmbio cobram spread e IOF por cima."
   },
   "fundos_wh_mes": {
-   "label": "Working Holiday — dinheiro por mês (primeiros 4 meses)",
-   "value": 600,
-   "unit": "por mês, 4 meses",
+   "label": "Working Holiday — dinheiro por mês (primeiros 3 meses)",
+   "value": 442,
+   "unit": "por mês, 3 meses",
    "currency": "EUR",
    "source_id": "brasil-diplo-wh",
-   "confidence": "medium",
-   "notes": "600 €/mês para os 4 primeiros meses (2.400 € no total) em Sperrkonto ou Verpflichtungserklärung, mais passagem de volta. Outras embaixadas citam valores diferentes: confira na embaixada do Brasil.",
+   "confidence": "high",
+   "notes": "Página oficial no Brasil (dez/2026): 442 €/mês nos 3 primeiros meses = 1.326 €. Some 1.140 € se não tiver hospedagem paga dos 3 primeiros meses e 750 € se não tiver passagem de volta (até 3.216 €). Prova: conta bloqueada ou declaração de compromisso.",
    "retrieved_at": "2026-12-17",
    "verify_before_use": true,
    "ttl_days": 90
@@ -277,6 +277,30 @@
    "retrieved_at": "2026-12-17",
    "verify_before_use": true,
    "ttl_days": 90
+  },
+  "wh_extra_sem_hospedagem": {
+   "label": "Working Holiday — a mais sem hospedagem reservada",
+   "value": 1140,
+   "unit": "uma vez",
+   "currency": "EUR",
+   "source_id": "brasil-diplo-wh",
+   "retrieved_at": "2026-12-17",
+   "confidence": "high",
+   "verify_before_use": true,
+   "ttl_days": 90,
+   "notes": "Só se não tiver reserva paga dos 3 primeiros meses (ou carta-convite de alojamento particular)."
+  },
+  "wh_extra_sem_volta": {
+   "label": "Working Holiday — a mais sem passagem de volta",
+   "value": 750,
+   "unit": "uma vez",
+   "currency": "EUR",
+   "source_id": "brasil-diplo-wh",
+   "retrieved_at": "2026-12-17",
+   "confidence": "high",
+   "verify_before_use": true,
+   "ttl_days": 90,
+   "notes": "Só se não apresentar a passagem de volta comprada."
   }
  }
 }

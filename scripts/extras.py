@@ -7,6 +7,7 @@
   pelo número de apartamentos. É uma ESTIMATIVA (o Zensus não publica essa tabela por município em
   arquivo aberto) e é de maio/2022 — serve para comparar cidades, não para saber o preço de hoje.
 """
+import json
 import math
 import os
 import urllib.request
@@ -255,3 +256,54 @@ def desemprego(cache, distritos_tipo, forcar=False):
             else:
                 falta.append((uf, nome, achou))
     return porkreis, poruf, mes, falta
+
+
+# ---------------------------------------------------------------- empregos por área (BA, Regionalreport über Beschäftigte)
+# mesmas áreas de js/engine/jobs.js (o teste confere que batem)
+AREAS = {
+    'ti': ['43'], 'saude': ['81', '82'], 'educacao': ['83', '84'], 'engenharia': ['25', '26', '27'],
+    'construcao': ['31', '32', '33', '34'], 'industria': ['21', '22', '23', '24', '28'], 'logistica': ['51', '52'],
+    'comercio': ['61', '62'], 'hotelaria': ['29', '63'], 'escritorio': ['71', '72', '73'], 'midia': ['92', '93', '94'],
+    'ciencia': ['41', '42', '91'], 'servicos': ['53', '54'], 'agro': ['11', '12'],
+}
+
+
+def empregos(munis, arq, raio_km=30):
+    """Lê scripts/cache/bst/empregos.json (baixar-empregos.py) e devolve o bloco 'empregos' da base:
+    por distrito e área [empregados, contratações em 4 trimestres, contratações na região até raio_km].
+    Soma de grupos com algum valor em sigilo ('*') vira None (nunca chute)."""
+    if not os.path.exists(arq):
+        return None
+    d = json.load(open(arq))
+    # centro de cada distrito = média dos municípios ponderada pela população
+    cen = {}
+    for m in munis:
+        if m['lat'] is None or not m.get('pop'):
+            continue
+        c = cen.setdefault(m['kreis'], [0.0, 0.0, 0])
+        c[0] += m['lat'] * m['pop']; c[1] += m['lon'] * m['pop']; c[2] += m['pop']
+    cen = {k: (a / p, b / p) for k, (a, b, p) in cen.items() if p}
+
+    def soma(v, cods, i):
+        xs = [v.get(c, [None, None])[i] for c in cods if c in v]
+        return None if not xs or any(x is None for x in xs) else sum(xs)
+    kre, nac_e, nac_t = {}, {a: 0 for a in AREAS}, {a: 0 for a in AREAS}
+    for k, v in d['kreise'].items():
+        tot = v.get('tot', [None, None])
+        linha = {'tot': tot}
+        for a, cods in AREAS.items():
+            linha[a] = [soma(v, cods, 0), soma(v, cods, 1)]
+            if linha[a][0] is not None and tot[0]:
+                nac_e[a] += linha[a][0]; nac_t[a] += tot[0]
+        kre[k] = linha
+    # região: soma das contratações dos distritos com centro até raio_km (inclui o próprio)
+    for k, linha in kre.items():
+        if k not in cen:
+            continue
+        viz = [x for x in kre if x in cen and km(*cen[k], *cen[x]) <= raio_km]
+        for a in AREAS:
+            vs = [kre[x][a][1] for x in viz]
+            linha[a].append(None if any(x is None for x in vs) else sum(vs))
+    return {'mes': d['mes'], 'raio_km': raio_km, 'areas': AREAS, 'kreise': kre,
+            'nacional': {a: round(nac_e[a] / nac_t[a], 5) for a in AREAS if nac_t[a]},
+            'faltam': sorted(d.get('falhas', {}))}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 — 2026-12-17
+- feat: **Plano direto** — cartão "Resposta direta" no topo: onde morar (a cidade que mais combina com você, entre as 10.943), qual visto, quanto guardar no total, quanto falta, quanto por mês até a data e em quantos meses você chega no ritmo de hoje.
+- feat: o cálculo de custos usa **qualquer cidade**. Sem escolha sua, usa a melhor do ranking. Nas cidades sem pesquisa de WG o quarto é **estimado** pelo aluguel oficial (Zensus 2022), com uma reta calculada na hora com as 10 cidades pesquisadas. A estimativa mostra o erro máximo nessas cidades (~180 €) e pede para conferir. Botão "Calcular meu plano com esta cidade" na página de cada cidade.
+- feat: **Rotas — "Seu caminho"**: a rota do plano em destaque, com o que falta, o que conferir, o próximo passo e as provas de dinheiro aceitas. Sugere outra rota só se faltar algo além de dinheiro. Quem marcou "Ainda estou decidindo" passa a ver a rota que mais combina com o perfil (antes era sempre a Chancenkarte).
+- feat: **como provar o dinheiro**, por rota, segundo as páginas oficiais das Representações da Alemanha no Brasil (conferidas em 17/12/2026). Na Chancenkarte vale **extrato da sua própria conta** (não precisa pôr tudo na conta bloqueada), além de conta bloqueada, oferta de meio período e declaração de compromisso. Estudo e curso de alemão: conta bloqueada, bolsa ou declaração de compromisso (sem extrato).
+- fix: **Working Holiday** com os valores da embaixada no Brasil: 442 €/mês × 3 meses = 1.326 €, mais 1.140 € sem hospedagem paga e 750 € sem passagem de volta (antes: 600 € × 4, valor de outra embaixada).
+- fix: "Ir procurar faculdade lá" agora tem valor: 1.091 €/mês (13.092 €/ano), fonte da embaixada no Brasil.
+- feat: entrevista pergunta **a área de trabalho** (14 áreas, ligadas aos grupos de profissão da BA). Se a área não for marcada, o app dá um palpite pelo que você escreveu (ex.: "Python" → TI) e avisa que é palpite.
+- feat (preparado): nota de "Mercado de trabalho" **pela sua área**: contratações em 12 meses no distrito e na região (30 km), parte da área nos empregos e desemprego. Fonte: Regionalreport über Beschäftigte da BA, por distrito. O download é lento porque o portal limita os acessos, então os números entram na 0.5.1. Até lá a nota usa desemprego e distância e avisa que falta o dado da área.
+- test: 32 testes (áreas iguais no app e no script, nota de emprego por área, estimativa de WG, provas de dinheiro com fonte, Working Holiday 1.326 €).
+
 ## 0.4.1 — 2026-12-17
 - fix: o aviso de atualização mostrava o número do build do GitHub ("versão 3", "usar versão 3") em vez da versão do app. Agora o GitHub publica a versão junto (`versao: 0.4.1`) e o aviso e a tela Sobre mostram "Nova versão do Wegweiser: 0.4.1 · Você está na 0.4.0" e o botão "Usar a 0.4.1". O build fica só como número interno em Sobre.
 

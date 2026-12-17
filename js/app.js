@@ -3,6 +3,8 @@ import { loadCore, loadBase, loadFx } from './data.js';
 import { loadProfile, saveProfile, clearProfile, loadState, saveState, emptyProfile, getPath, setPath, exportProfile, importProfile } from './store.js';
 import { scenarios, simulate, toDate } from './engine/savings.js';
 import { buildCosts } from './engine/costs.js';
+import { setJobs, areaOf, jobsFor, jobsMeta } from './engine/jobs.js';
+import { fitWg, estimateWg } from './engine/wgestimate.js';
 import { rank, CRITERIA, RELIABLE_MIN, toCity, scoreCity, detailCompleteness, reasons } from './engine/ranking.js';
 import { recommend, CEFR } from './engine/routes.js';
 import { initTheme, setScene } from './ui/theme.js';
@@ -48,13 +50,36 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 // ---------- cálculo do plano (usado no painel, simulador, rotas e impressão)
 const OUTRA = { ags: 'outra', name: 'Outra cidade', wg_room: null, rent_m2: null };
 const cityLabel = p => p.city.ags === 'outra' ? 'outra cidade (você digita o aluguel)' : p.cityDefault ? `${p.city.name} (padrão, troque no Plano)` : p.city.name;
+// rota do plano: a que você escolheu > a que marcou na entrevista > a que mais combina com o perfil
+const ROTA_PERFIL = () => { const r = P?.objetivo?.rota; return r && !['decidindo', 'nao_sei'].includes(r) && D.routes.some(x => x.id === r) ? r : null; };
 function currentRoute() {
-  const id = S.route || (P?.objetivo?.rota && P.objetivo.rota !== 'decidindo' ? P.objetivo.rota : 'chancenkarte');
+  let id = S.route || ROTA_PERFIL();
+  if (!id) { const ev = recommend(D.routes, P || emptyProfile(), D.official, {}); id = (ev.find(x => x.overall !== 'falta') || ev[0]).id; }
   return D.routes.find(r => r.id === id) || D.routes[0];
+}
+const routeWhy = () => (S.route ? 'escolha sua' : ROTA_PERFIL() ? 'a que você marcou na entrevista' : 'a que mais combina com o seu perfil');
+// reta "aluguel oficial → quarto em WG" (calculada uma vez, com as cidades pesquisadas)
+let WGFIT;
+function wgFit() {
+  if (WGFIT !== undefined || !BASE) return WGFIT || null;
+  const i = BASE.fields.indexOf('aluguel_m2');
+  WGFIT = fitWg(D.detail.map(c => ({ m2: BASE.rows.find(r => r[0] === c.ags)?.[i], wg: c.wg_room?.value })));
+  return WGFIT;
+}
+// cidade para o cálculo: as pesquisadas (detail.json) ou qualquer município da base, com o quarto em WG estimado
+function cityFor(ags) {
+  if (!ags) return null;
+  if (ags === 'outra') return OUTRA;
+  if (D.detailByAgs[ags]) return D.detailByAgs[ags];
+  const row = BASE?.rows.find(r => r[0] === ags);
+  if (!row) return null;
+  const c = toCity(BASE.fields, row), f = wgFit(), v = estimateWg(f, c.aluguel_m2);
+  return { ags, name: c.nome.split(',')[0], rent_m2: null, wg_room: v == null ? null : { value: v, source_id: 'zensus2022-miete', estimated: true,
+    notes: `Estimativa: o aluguel oficial desta cidade (${nf(c.aluguel_m2, 2)} €/m², Zensus 2022) comparado com as ${f.n} cidades que têm preço de WG pesquisado. Nessas cidades a estimativa errou até ${eur(Math.round(f.erroMax / 10) * 10)}: confira em anúncios (WG-Gesucht) e digite o valor real.` } };
 }
 function plan() {
   const route = currentRoute();
-  const city = S.city === 'outra' ? OUTRA : D.detailByAgs[S.city] || D.detail[0];
+  const city = (S.cityChosen || S.city === 'outra' ? cityFor(S.city) : cityFor(S.cityAuto) || cityFor(S.city)) || D.detail[0];
   const cityDefault = !S.cityChosen && S.city !== 'outra';
   const costs = buildCosts({ items: D.items, official: D.official, route, city, user: S.costs, profile: P });
   const f = P?.financeiro || {};
@@ -113,7 +138,7 @@ views.painel.after = async () => {
   if (el) el.innerHTML = `<ol class="clist">${r.items.map(it => cityRow(it)).join('')}</ol>`;
 };
 
-const COMO_CURTO = 'A nota junta 6 coisas com dado oficial para quase todas as cidades: aluguel (Zensus 2022), desemprego do distrito (nov/2026), clima (média 1991–2020), tamanho, aeroporto e faculdades. Segurança e comunidade brasileira ainda não entram.';
+const COMO_CURTO = 'A nota junta 6 coisas com dado oficial: aluguel (Zensus 2022), trabalho (contratações na sua área ou desemprego, BA), clima (média 1991–2020), tamanho, aeroporto e faculdades. Segurança e comunidade brasileira ainda não entram.';
 function pendencias(p, g, velhos) {
   const itens = [];
   if (!p.costs.completo) itens.push(`${p.costs.faltando.length} custo(s) sem valor — a meta está abaixo do real. <a href="#plano">Completar</a>`);
@@ -175,10 +200,11 @@ views.plano = () => {
   const fxv = FX;
   const inp = (path, label, extra = '') => `<label class="f"><span>${label}</span><input type="number" inputmode="decimal" value="${esc(getPath(P || emptyProfile(), path) ?? '')}" data-path="${path}" data-num ${extra}></label>`;
   return sign('Plano: quanto e quando', 'Simulador de poupança + montador de custos') +
+    respostaDireta(p, f) +
     card(`<h2>Escolhas</h2><div class="grid2">
       <label class="f"><span>Rota de visto</span><select data-st="route">${D.routes.map(r => `<option value="${r.id}" ${r.id === p.route.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
-      <label class="f"><span>Cidade para calcular os custos</span><select data-st="city">${D.detail.map(c => `<option value="${c.ags}" ${c.ags === p.city.ags ? 'selected' : ''}>${esc(c.name)}${p.cityDefault && c.ags === p.city.ags ? ' (padrão)' : ''}</option>`).join('')}<option value="outra" ${p.city.ags === 'outra' ? 'selected' : ''}>Outra cidade (eu digito o aluguel)</option></select></label></div>
-      <p class="small muted">Aqui aparecem as cidades com preço de quarto em WG pesquisado com fonte (estudos de inverno 2026/27). <b>Não é recomendação</b>: são as que têm esse estudo publicado. Vai morar em outra? Escolha "Outra cidade" e digite o aluguel na tabela de custos. As cidades que combinam com você estão em <a href="#cidades">Cidades</a>.</p>`) +
+      <label class="f"><span>Cidade para calcular os custos</span><select data-st="city">${(D.detailByAgs[p.city.ags] || p.city.ags === 'outra' ? [] : [p.city]).concat(D.detail).map(c => `<option value="${c.ags}" ${c.ags === p.city.ags ? 'selected' : ''}>${esc(c.name)}${p.cityDefault && c.ags === p.city.ags ? ' (a melhor para você)' : ''}${c.wg_room?.estimated ? ' · WG estimado' : ''}</option>`).join('')}<option value="outra" ${p.city.ags === 'outra' ? 'selected' : ''}>Outra cidade (eu digito o aluguel)</option></select></label></div>
+      <p class="small muted">Sem escolha sua, o cálculo usa <b>a cidade que mais combina com você</b> no ranking. A lista também traz as 10 cidades com preço de quarto em WG pesquisado (inverno 2026/27). Nas outras o preço do quarto é <b>estimado</b> pelo aluguel oficial. Para trocar de cidade: aqui, ou no botão "Calcular meu plano com esta cidade" na página de qualquer cidade.</p>`) +
     card(`<h2>Simulador</h2><div class="grid3">
       ${inp('financeiro.reserva_brl', 'Já guardado (R$)', 'min="0"')}
       ${inp('financeiro.aporte_brl', 'Guardo por mês (R$)', 'min="0"')}
@@ -201,6 +227,32 @@ views.plano = () => {
     ${p.costs.cobertura ? `<p class="${p.costs.cobertura.sobra < 0 ? 'warnline' : ''}">A comprovação libera ~${eur(p.costs.cobertura.fundosMes)}/mês; seus custos mensais preenchidos somam ${eur(p.costs.cobertura.mensal)} → ${p.costs.cobertura.sobra >= 0 ? 'sobra' : 'falta'} ${eur(Math.abs(p.costs.cobertura.sobra))}.</p>` : ''}`);
 };
 
+// "quanto guardar e onde morar" em poucas linhas (realista, com a folga que você marcou)
+function respostaDireta(p, f) {
+  const r = p.sc.realista, hoje = r.series[0].goal, tem = +f.reserva_brl || 0, falta = Math.max(0, hoje - tem);
+  const rt = D.routes.find(x => x.id === p.route.id), ev = p.rotas.find(x => x.id === p.route.id);
+  const prova = rt?.funds_proof?.forms?.some(x => /extrato/i.test(x)) ? 'Pode provar o dinheiro com extrato da sua conta: não precisa pôr tudo na conta bloqueada.' : rt?.funds_proof ? 'Provas aceitas: ' + rt.funds_proof.forms.slice(0, 3).map(x => x.split(' (')[0].split(' —')[0]).join(', ') + '.' : '';
+  const ritmo = r.months == null ? `No ritmo de hoje (${brl(+f.aporte_brl || 0)}/mês) a conta <b>não fecha</b>: aumente o quanto guarda.` : r.months === 0 ? 'Você <b>já tem</b> o valor.' : `No ritmo de hoje (${brl(+f.aporte_brl || 0)}/mês) você chega lá em <b>${r.months} meses</b> (${dt(r.date)}).`;
+  return card(`<h2>Resposta direta</h2><ul class="direct">
+    <li><span>Onde morar</span><b id="bestcity">${p.cityDefault ? 'calculando…' : esc(p.city.name) + ' (escolha sua)'}</b><small id="bestwhy">${p.cityDefault ? '' : '<button class="linklike" data-act="cidadeAuto">voltar para a cidade que o app sugere</button>'}</small></li>
+    <li><span>Visto</span><b>${esc(p.route.name)}</b> ${ev ? pill(ev.overall) : ''}<small>${routeWhy()} · <a href="#rotas" data-act="abrirRota" data-id="${p.route.id}">ver o que falta</a></small></li>
+    <li><span>Guardar no total</span><b>${brl(hoje)}</b><small>${eur(r.goalEURUsed)} de custos${+f.buffer_pct ? ` + ${nf(+f.buffer_pct)}% de folga` : ''}, câmbio ${nf(r.fxUsed, 2)}${p.costs.completo ? '' : ` · <b>${p.costs.faltando.length} custo(s) sem valor</b>: o total real é maior`}</small></li>
+    <li><span>Falta juntar</span><b>${brl(falta)}</b><small>você já tem ${brl(tem)}</small></li>
+    <li><span>Por mês</span><b>${r.needMonthly != null ? brl(r.needMonthly) : '—'}</b><small>${P?.objetivo?.chegada ? `para chegar em ${dt(P.objetivo.chegada)}` : 'defina a data de chegada para saber'}. ${ritmo}</small></li></ul>
+    ${prova ? `<p class="small">💡 ${esc(prova).replace('não precisa', '<b>não precisa</b>')} ${rt?.funds_proof ? src(rt.funds_proof.source_id) : ''}</p>` : ''}
+    <p class="small muted">Realista = câmbio de hoje e custos da tabela abaixo. Os cenários otimista e pessimista estão no simulador.</p>`);
+}
+
+views.plano.after = async () => {
+  const b = await getBase();
+  const best = rank(b, P || await example(), { detail: D.detailByAgs, limit: 1 }).items[0];
+  if (!best) return;
+  if (!S.cityChosen && S.city !== 'outra' && S.cityAuto !== best.city.ags) { S.cityAuto = best.city.ags; WGFIT = undefined; persist(); render(true); return; }
+  const el = $('#bestcity'), w = $('#bestwhy');
+  if (el && !S.cityChosen) el.innerHTML = `<a href="#cidade/${best.city.ags}">${esc(best.city.nome.split(',')[0])}</a> · nota ${Math.round(best.final * 100)}`;
+  if (w && !S.cityChosen) { const m = reasons(best); w.innerHTML = `a que mais combina com você entre as 10.943 cidades: ${m.pros.map(esc).join(', ')}${m.cons.length ? ` · contra: ${m.cons.map(esc).join(', ')}` : ''}`; }
+};
+
 // ----- cidades (ranking de todos os municípios)
 function cityRow(it, extra = '') {
   const c = it.city, m = reasons(it);
@@ -213,7 +265,7 @@ views.cidades = () => sign('Cidades', 'As 10.943 cidades da Alemanha, da que mai
   card(`<details class="como"><summary>Como a nota é feita (toque para ver)</summary><ul>
     <li><b>Nota de 0 a 100</b> = o quanto a cidade combina com o que <b>você</b> marcou como importante na entrevista (bloco I).</li>
     <li><b>Custo de moradia</b>: aluguel frio médio por m² do Zensus 2022 (dado oficial, de maio/2022). Os preços de hoje são maiores, mas a comparação entre cidades vale.</li>
-    <li><b>Mercado de trabalho</b>: desemprego do distrito em novembro de 2026 (Agência Federal de Emprego) e distância até uma cidade de 100 mil+.</li>
+    <li><b>Mercado de trabalho</b>: se você marcou a <b>área de trabalho</b> (bloco B), conta quantas pessoas foram contratadas nessa área no distrito e na região em 12 meses (Agência Federal de Emprego, BA). Sem área, ou sem esse dado no distrito: desemprego do distrito (nov/2026) e distância até uma cidade de 100 mil+.</li>
     <li><b>Clima</b>: médias de 1991–2020 do serviço de meteorologia (DWD), da estação mais perto. Conta o que você marcou na entrevista (inverno menos frio, sol ou neve).</li>
     <li><b>Também entram</b>: tamanho da cidade, aeroporto grande perto e faculdades perto.</li>
     <li><b>Ainda não entram</b> (sem dado aberto confiável): segurança, vida cultural, comunidade brasileira e facilidade de achar moradia.</li>
@@ -253,11 +305,13 @@ views.cidade.after = async (ags) => {
   const fm = b.field_meta, d = c.detail;
   const lin = (l, v, m) => `<li><span>${l}</span><b>${v}</b>${m ? `<small>${src(m.source_id)} · ${dia(m.retrieved_at)} · confiança ${CONF[m.confidence]}${m.estimated ? ' · estimado' : ''}</small>` : ''}</li>`;
   el.innerHTML = sign(esc(c.nome), `${esc(b.estados[c.uf])} · distrito ${esc(b.distritos[c.kreis] || c.kreis)}`) +
+    `<p class="row center"><button class="btn primary" data-act="usarCidade" data-ags="${c.ags}">${S.cityChosen && S.city === c.ags ? '✓ Cidade do seu plano' : 'Calcular meu plano com esta cidade'}</button></p>` +
     card(`<h2>Dados da cidade</h2><ul class="kv">${lin('População', nf(c.pop), fm.pop)}${lin('Área', nf(c.area_km2, 1) + ' km²', fm.area_km2)}${lin('Densidade', nf(c.dens) + ' hab/km²', fm.dens)}
       ${lin('Urbanização', ({ 1: 'densa', 2: 'média', 3: 'baixa' })[c.urb] || '—', fm.urb)}${lin('Cidade grande mais perto', c.gc_km === 0 ? 'é a própria' : `${esc(c.gc_nome)} · ${c.gc_km} km`, fm.gc_km)}
       ${lin('Aeroporto grande', `${esc(c.aero_iata)} · ${c.aero_km} km`, fm.aero_km)}${lin('Hochschule mais perto', `${nf(c.uni_km, 1)} km (${c.uni_25km} a até 25 km)`, fm.uni_km)}
       ${d?.rent_m2?.value != null ? lin('Aluguel frio médio (oficial)', `${eur(d.rent_m2.value, 2)}/m² · ~${eur(d.rent_m2.value * 50)} por 50 m²`, d.rent_m2)
         : lin('Aluguel frio médio', c.aluguel_m2 == null ? '<span class="badge warn">dado incompleto</span>' : `${eur(c.aluguel_m2, 2)}/m² · ~${eur(c.aluguel_m2 * 50)} por 50 m²`, fm.aluguel_m2)}
+      ${(() => { const ar = areaOf(P), j = ar && jobsFor(c.kreis, ar.id), jm = jobsMeta(); return ar ? lin(`Contratações em ${esc(ar.l)}`, j?.contr == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(j.contr)} em 12 meses no distrito${j.reg != null ? ` · ${nf(j.reg)} na região (30 km)` : ''}${j.parte != null ? ` · ${nf(j.parte * 100, 1)}% dos empregos (Alemanha: ${nf((j.parteNac || 0) * 100, 1)}%)` : ''}`, jm ? { source_id: jm.source_id, retrieved_at: jm.retrieved_at, confidence: 'high' } : null) : ''; })()}
       ${lin('Desemprego no distrito', c.desemprego == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.desemprego, 1)}% (média do estado: ${nf(b.desemprego_uf?.valores?.[c.uf], 1)}%)`, fm.desemprego)}</ul>
       <p class="small muted">O aluguel do Zensus é a média dos contratos que já existiam em 2022; um contrato novo hoje costuma sair bem mais caro. Use para comparar cidades.</p>`) +
     card(`<h2>Clima</h2>${c.t_ano == null ? '<p><span class="badge warn">dado incompleto</span> sem estação do DWD a até 40 km.</p>' : `<ul class="kv">
@@ -292,6 +346,8 @@ views.comparar.after = async () => {
 };
 
 // ----- rotas de visto
+// como provar o dinheiro (lista oficial da embaixada no Brasil, por rota)
+const proofBox = r => (r.funds_proof ? `<div class="proof"><b>Como provar o dinheiro (aceito pela embaixada no Brasil):</b><ul>${r.funds_proof.forms.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${r.funds_proof.notes ? `<p class="small">${esc(r.funds_proof.notes)}</p>` : ''}<small>${src(r.funds_proof.source_id)} · conferido em ${esc(r.funds_proof.retrieved_at.split('-').reverse().join('/'))}</small></div>` : '');
 views.rotas = () => {
   const p = plan();
   const top = p.rotas.filter(x => x.overall !== 'falta').slice(0, 3);
@@ -305,6 +361,7 @@ views.rotas = () => {
       ${r.points ? `<details><summary>Pontos da Chancenkarte (critérios conferidos)</summary><ul>${r.points.items.map(i => `<li>${i.points} pt · ${esc(i.text)}</li>`).join('')}</ul><p class="small muted">${esc(r.points.notes)}</p></details>` : ''}
       ${r.duration?.value ? `<p><b>Duração:</b> ${r.duration.value} ${esc(r.duration.unit)}</p>` : ''}
       ${fundos ? `<p><b>Dinheiro exigido:</b> ${eur(fundos.value)}/mês → ${eur(fundos.value * meses)} por ${meses} meses ${stamp(fundos)}</p>` : ''}
+      ${proofBox(r)}
       <p><b>Trabalho:</b> ${esc(r.work.text)} <small>${src(r.work.source_id)}</small></p>
       <p><b>Depois:</b> ${r.next_status.map(n => esc(n.text)).join(' ')}</p>
       <details><summary>Documentos (checklist)</summary><ul>${r.checklist.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
@@ -315,7 +372,22 @@ views.rotas = () => {
     const evs = p.rotas.filter(ev => D.routes.find(x => x.id === ev.id).cat === cat);
     return evs.length ? card(`<h2>${esc(title)}</h2>${evs.map(routeCard).join('')}`) : '';
   }).join('');
+  const ev = p.rotas.find(x => x.id === p.route.id), rt = p.route;
+  const faltas = ev.reqs.filter(q => q.status === 'falta'), incertos = ev.reqs.filter(q => q.status === 'incerto');
+  // só sugere outra rota se faltar algo além de dinheiro (dinheiro se resolve guardando: ver Plano)
+  const semFundos = x => x.reqs.some(q => q.status === 'falta' && q.id !== 'fundos');
+  const alt = semFundos(ev) ? p.rotas.find(x => x.id !== rt.id && !semFundos(x)) : null;
+  const passo = faltas[0] || incertos[0];
+  const caminho = card(`<h2>Seu caminho</h2><p class="big"><b>${esc(rt.name)}</b> ${pill(ev.overall)}</p><p class="small muted">${routeWhy()}${S.route ? ' · <button class="linklike" data-act="rotaAuto">voltar para a sugestão do app</button>' : ''}</p>
+    <p>${esc(rt.summary)}</p>
+    ${faltas.length ? `<p><b>O que falta (${faltas.length}):</b></p><ul>${faltas.map(q => `<li>${esc(q.text)}${q.why ? ` <small class="muted">${esc(q.why)}</small>` : ''}</li>`).join('')}</ul>` : '<p>✓ Pelo seu perfil, nada aparece como faltando.</p>'}
+    ${incertos.length ? `<details><summary>Para conferir (${incertos.length})</summary><ul>${incertos.map(q => `<li>${esc(q.text)}${q.why ? ` <small class="muted">${esc(q.why)}</small>` : ''}</li>`).join('')}</ul></details>` : ''}
+    ${passo ? `<p class="next"><b>Próximo passo:</b> ${esc(passo.text)}</p>` : ''}
+    ${proofBox(rt)}
+    ${alt ? `<p class="warnline">Esta rota tem requisito faltando (além do dinheiro). A mais perto do seu perfil agora é <a href="#rotas" data-act="abrirRota" data-id="${alt.id}">${esc(alt.name)}</a>.</p>` : ''}
+    <p class="small"><a href="#rotas" data-act="abrirRota" data-id="${rt.id}">Ver tudo desta rota ↓</a> · <a href="#plano">Quanto guardar →</a></p>`);
   return sign('Rotas de visto', `${D.routes.length} caminhos para a Alemanha comparados com o seu perfil`) +
+    caminho +
     card(`<p class="warnline">${esc(D.routesDisclaimer)}</p>`, 'slim') +
     (top.length ? card(`<h2>Mais perto do seu perfil</h2><ul class="rlist">${top.map(x => `<li><a href="#rotas" data-act="abrirRota" data-id="${x.id}">${esc(x.name)}</a>${pill(x.overall)}</li>`).join('')}</ul><p class="small muted">Toque numa rota para ver o que atende, o que falta e o que é incerto.</p>`) : '') +
     byCat + card(`<h2>Longo prazo</h2><p>${esc(D.longTerm.text)}</p><span class="badge warn">dado incompleto</span>`) +
@@ -415,7 +487,7 @@ views.imprimir = () => {
 // ---------- base de municípios (carrega uma vez)
 async function getBase() {
   if (BASE) return BASE;
-  baseLoading = baseLoading || loadBase().then(b => { BASE = b; D_estado = uf => b.estados[uf] || uf; return b; });
+  baseLoading = baseLoading || loadBase().then(b => { BASE = b; setJobs(b.empregos); D_estado = uf => b.estados[uf] || uf; return b; });
   return baseLoading;
 }
 
@@ -456,6 +528,9 @@ document.addEventListener('click', async e => {
   if (a === 'apagar' && confirm('Apagar seu perfil e marcações deste aparelho? Não dá para desfazer (exporte antes se quiser guardar).')) { clearProfile(); P = null; S = loadState(); toast('Dados apagados'); location.hash = '#painel'; render(); }
   if (a === 'mais') { S.limit = (S.limit || 50) + 50; saveState(S); render(true); }
   if (a === 'abrirRota') { e.preventDefault(); const go = () => { const d = document.getElementById('rota-' + t.dataset.id); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }; if (location.hash !== '#rotas') { location.hash = '#rotas'; setTimeout(go, 120); } else go(); return; }
+  if (a === 'cidadeAuto') { S.cityChosen = false; S.city = ''; persist(); render(true); return; }
+  if (a === 'rotaAuto') { delete S.route; persist(); render(true); return; }
+  if (a === 'usarCidade') { S.city = t.dataset.ags; S.cityChosen = true; persist(); toast('Cidade usada no plano'); location.hash = 'plano'; return; }
   if (a === 'usarRota') { const id = t.dataset.id; S.route = id; persist(); toast('Rota usada no plano'); render(true); const d = document.getElementById('rota-' + id); if (d) d.open = true; }
   if (a === 'limparcmp') { S.compare = []; persist(); render(); }
   if (a === 'updGet') updOpen();

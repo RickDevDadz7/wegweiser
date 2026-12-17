@@ -2,6 +2,8 @@
 // Toda pergunta de escolha ganha "Não sei" automaticamente (valor 'nao_sei', tratado como "sem informação").
 // Números e datas também têm "Não sei": o valor fica vazio e o caminho entra em perfil.naosei.
 // ns: false = sem "Não sei"; nsl = texto do botão (padrão "Não sei").
+import { AREAS } from '../engine/jobs.js';
+
 const NIV = [['nenhum', 'Nenhum'], ['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['B2', 'B2'], ['C1', 'C1'], ['C2', 'C2']];
 const SN = [[true, 'Sim'], [false, 'Não']];
 
@@ -26,7 +28,8 @@ export const BLOCKS = [
     { p: 'formacao.reconhecido', l: 'Seu diploma já foi reconhecido na Alemanha (Anerkennung)?', t: 'choice', o: [['sim', 'Sim, total'], ['parcial', 'Parcial'], ['nao', 'Não / ainda não pedi']], help: 'Não sabe se precisa? O site anabin/Anerkennung in Deutschland mostra; marque "Não sei" por enquanto.' },
     { p: 'formacao.experiencia_anos', l: 'Anos de experiência na área (nos últimos 5 anos)', t: 'number', min: 0, max: 50 },
     { p: 'formacao.experiencia_ti', l: 'Anos de experiência em TI (nos últimos 7 anos) — 0 se não for da área', t: 'number', min: 0, max: 50 },
-    { p: 'formacao.area', l: 'Área de atuação', t: 'text' },
+    { p: 'formacao.area_trabalho', l: 'Em que área quer trabalhar na Alemanha?', t: 'choice', o: [...Object.entries(AREAS).map(([k, v]) => [k, v.l]), ['outra', 'Outra área']], nsl: 'Ainda não sei', help: 'O ranking de cidades usa isso: conta quantas pessoas são contratadas na sua área em cada distrito (dados oficiais da BA). Sem experiência ainda? Marque a área em que vai se formar.' },
+    { p: 'formacao.area', l: 'Detalhe da área (opcional, ex.: Python, back-end)', t: 'text' },
     { p: 'formacao.portfolio', l: 'Portfólio (GitHub, Behance…) — opcional', t: 'text' },
   ] },
   { id: 'C', title: 'Idiomas', icon: '🗣️', qs: [

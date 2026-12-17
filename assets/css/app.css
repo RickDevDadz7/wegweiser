@@ -250,3 +250,18 @@ details.pend > summary { color: var(--maybe); }
 .nsrow input { flex: 1; min-width: 0; }
 .nsrow .chip { flex: none; white-space: nowrap; }
 .nsrow input:disabled { opacity: .45; }
+
+/* provas de dinheiro aceitas */
+.proof{border-left:3px solid var(--ok);padding:.4rem .7rem;margin:.6rem 0;background:var(--ok-bg);color:var(--ink);border-radius:6px}
+.proof ul{margin:.3rem 0 .3rem 1.1rem;padding:0}
+
+/* resposta direta (Plano) e seu caminho (Rotas) */
+.direct{list-style:none;margin:0;padding:0}
+.direct li{display:grid;grid-template-columns:8.5rem 1fr;gap:.1rem .7rem;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.direct li:last-child{border-bottom:0}
+.direct li>span{color:var(--muted);font-size:.9rem;grid-row:span 2}
+.direct li>b{font-size:1.15rem}
+.direct li>small{grid-column:2;color:var(--muted)}
+@media (max-width:420px){.direct li{grid-template-columns:1fr}.direct li>span{grid-row:auto}.direct li>small{grid-column:1}}
+.next{background:var(--warn-bg);border-left:3px solid var(--warn-line);padding:.45rem .7rem;border-radius:6px}
+.linklike{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}

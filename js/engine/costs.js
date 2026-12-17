@@ -22,6 +22,7 @@ export function buildCosts({ items, official, route, city, user = {}, profile = 
       else if (v) Object.assign(l, { eur: v.value * (route.funds_months || 12), kind: 'calculado', source_id: v.source_id, verify: true, retrieved_at: v.retrieved_at });
     } else if (it.calc === 'aluguel') {
       if (aluguelCidade !== null) Object.assign(l, { eur: aluguelCidade, kind: aluguelFonte === 'voce' ? 'seu' : 'calculado', source_id: aluguelFonte });
+      if (aluguelFonte !== 'voce' && city?.wg_room?.estimated) Object.assign(l, { estimated: true, verify: true, notes: city.wg_room.notes || l.notes });
     } else if (it.calc === 'kaution') {
       const k = official.kaution_max;
       if (aluguelCidade !== null && k) Object.assign(l, { eur: aluguelCidade * k.value, kind: 'calculado', source_id: k.source_id, estimated: true, notes: `Teto legal: ${k.value} aluguéis frios. Usamos o aluguel da cidade (que é quente) como limite de cima.` });

@@ -1,9 +1,10 @@
 # PROJECT_STATUS — Wegweiser
 
-Atualizado: 2026-12-17 · Skill: Software Lab · Versão: 0.4.1 · Repo: https://github.com/RickDevDadz7/wegweiser (público)
+Atualizado: 2026-12-17 · Skill: Software Lab · Versão: 0.5.0 · Repo: https://github.com/RickDevDadz7/wegweiser (público)
 
 ## Pronto [V]
-- Motores com testes (28/28): poupança, custos, ranking, rotas, linha do tempo, validade.
+- Motores com testes (32/32): poupança, custos, ranking (com área de trabalho), rotas, linha do tempo, validade, estimativa de WG.
+- 0.5.0: Plano com "Resposta direta" (onde morar, quanto guardar, por mês), Rotas com "Seu caminho", provas de dinheiro aceitas pela embaixada no Brasil, Working Holiday corrigido (1.326 €).
 - Camada Base: 10.943 municípios (Destatis 30/09/2026 + Wikidata) com clima DWD (10.939), aluguel Zensus 2022 (9.589) e desemprego BA nov/2026 (401 distritos). `build-base.py` repetível (~25 s).
 - Camada Detalhe: 11 cidades, 10 com preço de quarto em WG (Leipzig ainda sem).
 - 19 rotas para a Alemanha com fonte (Working Holiday, Au-pair, curso de alemão, estudo, Ausbildung, Chancenkarte, Blaue Karte, Fachkraft, TI sem diploma, voluntariado, negócio próprio, família, cidadania etc.). 56 fontes, 23 valores oficiais. `validate-data.mjs` OK.
@@ -19,4 +20,4 @@ Atualizado: 2026-12-17 · Skill: Software Lab · Versão: 0.4.1 · Repo: https:/
 2. Fazer a entrevista no app (Fase 0) com os dados reais — fica só no celular.
 
 ## Próximas ondas de dados
-Feito na 0.4.0: aluguel por município (Zensus por grade), clima (DWD), desemprego por distrito (BA). Falta: desemprego direto da API da BA (o portal deu 429), vagas por cidade (API Jobsuche da BA), serviços (OSM), comunidade brasileira (estatística de estrangeiros), Ausländerbehörde, animais (MAPA/UE), mercados/telefonia/bancos, Onda 1 completa (16 capitais + 300 mil+ + cidades universitárias). Rotas: conferir salário mínimo 2026 de TI sem diploma, regras de trabalho do curso de alemão e da busca de vaga de faculdade.
+Feito na 0.4.0: aluguel por município (Zensus por grade), clima (DWD), desemprego por distrito (BA). Em andamento (0.5.1): empregados e contratações por profissão em cada distrito (BA, Regionalreport, 401 arquivos; o portal limita acessos com 429, então `scripts/baixar-empregos.py` vai devagar e continua de onde parou; depois `python3 scripts/build-base.py`). Falta: desemprego direto da API da BA, vagas abertas por cidade (API Jobsuche deu 403), serviços (OSM), comunidade brasileira (estatística de estrangeiros), Ausländerbehörde, animais (MAPA/UE), mercados/telefonia/bancos, Onda 1 completa (16 capitais + 300 mil+ + cidades universitárias). Rotas: conferir salário mínimo 2026 de TI sem diploma, regras de trabalho do curso de alemão e da busca de vaga de faculdade.

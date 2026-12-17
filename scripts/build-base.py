@@ -156,6 +156,10 @@ def main():
     alo, alo_uf, alo_mes, alo_falta = extras.desemprego(os.path.join(CACHE, 'alo'), dist_tipo, forcar)
     datas['alo'] = date.fromtimestamp(os.path.getmtime(os.path.join(CACHE, 'alo', 'bayern.html'))).isoformat()
     print('desemprego:', len(alo), 'distritos,', alo_mes, '| sem casar:', alo_falta)
+    emp = extras.empregos(munis, os.path.join(CACHE, 'bst', 'empregos.json'))
+    if emp:
+        datas['bst'] = date.fromtimestamp(os.path.getmtime(os.path.join(CACHE, 'bst', 'empregos.json'))).isoformat()
+        print('empregos:', len(emp['kreise']), 'distritos | faltam:', emp['faltam'])
     print('clima:', sum(1 for v in clima.values() if 't_ano' in v), '| aluguel zensus:', len(alug))
 
     linhas = []
@@ -248,6 +252,10 @@ def main():
         'estados': estados,
         'desemprego_uf': {'mes': alo_mes, 'source_id': 'ba-alo-kreise', 'retrieved_at': datas['alo'], 'valores': alo_uf},
         'distritos': distritos,
+        'empregos': ({**emp, 'source_id': 'ba-regionalreport-bst', 'retrieved_at': datas['bst'],
+                      'notes': 'empregados com carteira (SvB) no local de trabalho em março; contratações = begonnene '
+                               'Beschäftigungsverhältnisse dos 4 últimos trimestres (inclui troca de emprego); região = '
+                               'distritos com centro até 30 km. Grupo com número em sigilo fica sem dado.'} if emp else None),
         'aeroportos': [{k: a[k] for k in ('iata', 'nome', 'pax')} for a in sorted(aeros, key=lambda a: -a['pax'])],
         'rows': linhas,
     }

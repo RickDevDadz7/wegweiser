@@ -5,7 +5,7 @@ export function emptyProfile() {
   return {
     version: 1,
     pessoal: { idade: null, nacionalidades: ['BR'], cidadania_ue: false, estado_civil: '', dependentes: 0, parceiro_elegivel: false, saude: '', animais: { tem: false, descricao: '' } },
-    formacao: { nivel: '', curso: '', conclusao: '', reconhecido: 'nao_sei', experiencia_anos: null, area: '', portfolio: '' },
+    formacao: { nivel: '', curso: '', conclusao: '', reconhecido: 'nao_sei', experiencia_anos: null, area_trabalho: null, area: '', portfolio: '' },
     idiomas: { alemao: 'nenhum', alemao_meta: 'B1', ingles: '', certificados: '' },
     objetivo: { rota: 'decidindo', chegada: '', aceita: '' },
     financeiro: { reserva_brl: null, aporte_brl: null, crescimento_pct: 0, renda_brl: null, dividas_brl: null, ajuda_familia: '', risco: 'medio', bolsa: false, inflacao_pct: 4, buffer_pct: 10 },

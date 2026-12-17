@@ -1,8 +1,8 @@
 // Service worker: app funciona offline e se atualiza sozinho. Mude VERSION a cada publicação.
-const VERSION = 'wegweiser-v0.4.1';
+const VERSION = 'wegweiser-v0.5.0';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'assets/css/app.css', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'js/app.js', 'js/data.js', 'js/store.js', 'js/update.js', 'js/ui/chart.js', 'js/ui/interview.js', 'js/ui/scenes.js', 'js/ui/theme.js',
-  'js/engine/savings.js', 'js/engine/costs.js', 'js/engine/ranking.js', 'js/engine/routes.js', 'js/engine/timeline.js', 'js/engine/freshness.js',
+  'js/engine/savings.js', 'js/engine/costs.js', 'js/engine/ranking.js', 'js/engine/routes.js', 'js/engine/timeline.js', 'js/engine/freshness.js', 'js/engine/jobs.js', 'js/engine/wgestimate.js',
   'data/meta.json', 'data/sources.json', 'data/costs/official.json', 'data/costs/items.json', 'data/cities/detail.json',
   'data/visas/routes.json', 'data/consulates/brazil.json', 'data/daily-life/checklists.json', 'profile.example.json'];
 // data/cities/base.json (1 MB) entra no cache na primeira vez que a tela de cidades abre

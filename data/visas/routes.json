@@ -66,12 +66,12 @@
     },
     {
      "id": "fundos",
-     "text": "Dinheiro para se manter (1.091 €/mês em 2026, normalmente em Sperrkonto)",
+     "text": "Dinheiro para se manter: 1.091 €/mês (13.092 € por 12 meses). Pode ser extrato da sua conta, conta bloqueada, oferta de meio período ou declaração de compromisso",
      "check": {
       "calc": "fundos",
       "ref": "fundos_busca_mes"
      },
-     "source_id": "mig-chancenkarte"
+     "source_id": "brasil-diplo-chancenkarte"
     }
    ],
    "points": {
@@ -152,7 +152,18 @@
     "aufenthg-20a",
     "brasil-diplo"
    ],
-   "cat": "busca"
+   "cat": "busca",
+   "funds_proof": {
+    "forms": [
+     "Extrato da sua própria conta bancária (pode ser a do Brasil) mostrando o valor",
+     "Conta bloqueada (Sperrkonto) — só vale a confirmação oficial do banco com o total e o valor por mês",
+     "Oferta ou contrato de emprego de meio período na Alemanha (com horas e salário)",
+     "Declaração de compromisso (Verpflichtungserklärung) de alguém que mora na Alemanha"
+    ],
+    "source_id": "brasil-diplo-chancenkarte",
+    "retrieved_at": "2026-12-17",
+    "notes": "Na Chancenkarte NÃO é obrigatório colocar tudo na conta bloqueada: a embaixada no Brasil aceita extrato bancário."
+   }
   },
   {
    "id": "workingholiday",
@@ -160,7 +171,7 @@
    "name": "Working Holiday (férias com trabalho)",
    "summary": "Um ano na Alemanha para conhecer o país, podendo trabalhar em empregos temporários para ajudar nas despesas. Para brasileiros de 18 a 30 anos, uma vez só na vida.",
    "funds_ref": "fundos_wh_mes",
-   "funds_months": 4,
+   "funds_months": 3,
    "duration": {
     "value": 12,
     "unit": "meses (máximo)",
@@ -208,11 +219,11 @@
     },
     {
      "id": "fundos",
-     "text": "600 €/mês para os 4 primeiros meses (2.400 €) em Sperrkonto ou Verpflichtungserklärung",
+     "text": "442 €/mês nos 3 primeiros meses (1.326 €), em conta bloqueada ou declaração de compromisso; +1.140 € se não tiver hospedagem paga e +750 € se não tiver passagem de volta",
      "check": {
       "calc": "fundos",
       "ref": "fundos_wh_mes",
-      "meses": 4
+      "meses": 3
      },
      "source_id": "brasil-diplo-wh"
     },
@@ -250,7 +261,7 @@
    "checklist": [
     "Passaporte válido",
     "Formulário do visto",
-    "Comprovação de 2.400 € (Sperrkonto ou Verpflichtungserklärung)",
+    "Comprovação de 1.326 € (até 3.216 € sem hospedagem e sem passagem de volta) (Sperrkonto ou Verpflichtungserklärung)",
     "Passagem de volta ou dinheiro para ela",
     "Seguro-saúde (mín. 30.000 €)",
     "Comprovante de residência na área do consulado"
@@ -258,14 +269,23 @@
    "links": [
     "brasil-diplo-wh",
     "aa-working-holiday"
-   ]
+   ],
+   "funds_proof": {
+    "forms": [
+     "Conta bloqueada (Sperrkonto)",
+     "Declaração de compromisso de alguém que mora na Alemanha"
+    ],
+    "source_id": "brasil-diplo-wh",
+    "retrieved_at": "2026-12-17",
+    "notes": "442 €/mês por 3 meses (1.326 €); +1.140 € sem hospedagem paga; +750 € sem passagem de volta."
+   }
   },
   {
    "id": "studienplatzsuche",
    "cat": "busca",
    "name": "Procurar vaga na universidade",
    "summary": "Visto para ir à Alemanha procurar e se candidatar a uma vaga de faculdade. Achou a vaga → pede o visto de estudo lá mesmo.",
-   "funds_ref": null,
+   "funds_ref": "fundos_busca_mes",
    "duration": {
     "value": 9,
     "unit": "meses (máximo)",
@@ -302,11 +322,13 @@
     },
     {
      "id": "fundos",
-     "text": "Comprovar sustento (valor exigido: confira na fonte)",
+     "text": "1.091 €/mês (13.092 € por ano) em conta bloqueada, bolsa ou declaração de compromisso",
      "check": {
-      "manual": true
+      "calc": "fundos",
+      "ref": "fundos_busca_mes",
+      "meses": 12
      },
-     "source_id": "mig-studienplatzsuche"
+     "source_id": "brasil-diplo-estudo"
     }
    ],
    "next_status": [
@@ -323,7 +345,18 @@
    ],
    "links": [
     "mig-studienplatzsuche"
-   ]
+   ],
+   "funds_proof": {
+    "forms": [
+     "Conta bloqueada (Sperrkonto)",
+     "Bolsa de estudos",
+     "Declaração de compromisso de alguém que mora na Alemanha"
+    ],
+    "source_id": "brasil-diplo-estudo",
+    "retrieved_at": "2026-12-17",
+    "notes": "1.091 €/mês (13.092 € por ano) para quem vai sem carta de admissão (§ 17, 2 da Lei de Residência)."
+   },
+   "funds_months": 12
   },
   {
    "id": "ausbildungsplatzsuche",
@@ -510,7 +543,17 @@
     "mig-studieren",
     "mig-studium-arbeit"
    ],
-   "cat": "estudo"
+   "cat": "estudo",
+   "funds_proof": {
+    "forms": [
+     "Conta bloqueada (Sperrkonto)",
+     "Bolsa de estudos (DAAD, Fundação Humboldt etc.)",
+     "Declaração de compromisso de alguém que mora na Alemanha"
+    ],
+    "source_id": "brasil-diplo-estudo",
+    "retrieved_at": "2026-12-17",
+    "notes": "A página de estudo da embaixada no Brasil não cita extrato bancário como prova."
+   }
   },
   {
    "id": "ausbildung",
@@ -581,7 +624,16 @@
     "mig-ausbildung",
     "mig-lebensunterhalt"
    ],
-   "cat": "estudo"
+   "cat": "estudo",
+   "funds_proof": {
+    "forms": [
+     "O próprio salário da Ausbildung (≥ 959 € líquidos/mês no 1º ano)",
+     "Se o salário for menor ou houver curso de alemão antes: o que faltar, por exemplo em conta bloqueada"
+    ],
+    "source_id": "brasil-diplo-ausbildung",
+    "retrieved_at": "2026-12-17",
+    "notes": ""
+   }
   },
   {
    "id": "sprachkurs",
@@ -639,7 +691,17 @@
    ],
    "links": [
     "mig-spracherwerb"
-   ]
+   ],
+   "funds_proof": {
+    "forms": [
+     "Conta bloqueada (13.092 € para curso isolado)",
+     "Declaração de compromisso de alguém que mora na Alemanha",
+     "Carta de bolsa (DAAD, Humboldt, DFG etc.)"
+    ],
+    "source_id": "brasil-diplo-curso-alemao",
+    "retrieved_at": "2026-12-17",
+    "notes": ""
+   }
   },
   {
    "id": "bluecard",

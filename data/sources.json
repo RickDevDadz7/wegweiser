@@ -171,7 +171,7 @@
     },
     "brasil-diplo-wh": {
       "name": "Embaixada da Alemanha no Brasil — Working Holiday",
-      "url": "https://brasil.diplo.de/br-pt/servicos/visto/workingholiday/2571268",
+      "url": "https://brasil.diplo.de/br-pt/servicos/visto/vistosnacionais/workingholidaypt-2571268",
       "type": "oficial",
       "license": "citação com link; conferir termos"
     },
@@ -336,6 +336,36 @@
       "url": "https://cms.moses-mendelssohn-institut.de/uploads/26_09_19_PM_Wohnkosten_Studierende_Wi_Se2627_85bad956a4.pdf",
       "type": "estudo de mercado (anúncios WG-Gesucht)",
       "license": "fatos citados com link"
+    },
+    "brasil-diplo-chancenkarte": {
+      "name": "Representações da Alemanha no Brasil — Cartão de Oportunidades (Chancenkarte)",
+      "url": "https://brasil.diplo.de/br-pt/servicos/visto/vistosnacionais/trabalhoqualificado/cartao-de-oportunidades-2660188",
+      "type": "oficial",
+      "license": "uso com citação da fonte"
+    },
+    "brasil-diplo-estudo": {
+      "name": "Representações da Alemanha no Brasil — Visto de estudos",
+      "url": "https://brasil.diplo.de/br-pt/servicos/visto/estudos-2568248",
+      "type": "oficial",
+      "license": "uso com citação da fonte"
+    },
+    "brasil-diplo-curso-alemao": {
+      "name": "Representações da Alemanha no Brasil — Visto para curso de alemão",
+      "url": "https://brasil.diplo.de/br-pt/servicos/visto/cursoalemao-1010110",
+      "type": "oficial",
+      "license": "uso com citação da fonte"
+    },
+    "brasil-diplo-ausbildung": {
+      "name": "Representações da Alemanha no Brasil — Visto para curso profissionalizante (Ausbildung)",
+      "url": "https://brasil.diplo.de/br-pt/servicos/visto/cursoprofissionalizante-2410808",
+      "type": "oficial",
+      "license": "uso com citação da fonte"
+    },
+    "ba-regionalreport-bst": {
+      "name": "Statistik der BA — Regionalreport über Beschäftigte por distrito (empregados e contratações por profissão, KldB 2010), março/2026",
+      "url": "https://statistik.arbeitsagentur.de/SiteGlobals/Forms/Suche/Einzelheftsuche/Einzelheftsuche_Formular.html?nn=25550&topic_f=beschaeftigung-reg-bst-reg",
+      "type": "oficial (dados abertos)",
+      "license": "a BA permite uso livre dos dados com citação (\"Statistik der Bundesagentur für Arbeit\")"
     }
   }
 }

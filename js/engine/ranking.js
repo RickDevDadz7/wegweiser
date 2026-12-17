@@ -2,6 +2,8 @@
 // Critério sem dado numa cidade fica de fora da conta dela e aparece como "sem dado".
 // Penalidade de dado pobre: nota final = nota × (0,7 + 0,3 × completude).
 
+import { areaOf, jobsFor } from './jobs.js';
+
 const clamp = x => Math.max(0, Math.min(1, x));
 // formatadores criados uma vez só (criar um por cidade deixava o ranking 4× mais lento)
 const NF = [0, 1, 2].map(n => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n }));
@@ -24,17 +26,32 @@ export const CRITERIA = {
   },
   emprego: {
     label: 'Mercado de trabalho', weightKey: 'emprego',
-    score: c => {
+    score: (c, p) => {
       const prox = c.gc_km == null ? null : clamp(1 - c.gc_km / 80);
       const alq = c.desemprego;
-      if (prox == null && alq == null) return null;
       const sd = alq == null ? null : clamp((12 - alq) / 9); // 3% = nota cheia, 12% = zero
+      const nivel = alq == null ? '' : alq < 5 ? 'baixo' : alq < 8 ? 'médio' : 'alto';
+      const area = areaOf(p), j = area ? jobsFor(c.kreis, area.id) : null;
+      if (j && j.contr != null) {
+        // com área: o que mais pesa é quantas pessoas são contratadas NA SUA ÁREA por ano
+        const lg = x => (x > 0 ? clamp((Math.log10(x) - 2) / 2) : 0); // 100/ano = zero, 10 mil/ano = nota cheia
+        const partes = [[0.45, lg(j.contr)], [0.25, j.reg == null ? null : lg(j.reg)], [0.15, j.parte == null || !j.parteNac ? null : clamp((j.parte / j.parteNac - 0.5) / 1)], [0.15, sd]].filter(x => x[1] != null);
+        const tot = partes.reduce((t, x) => t + x[0], 0);
+        const s = partes.reduce((t, x) => t + x[0] * x[1], 0) / tot;
+        const pct = j.parte == null ? '' : `; ${dec(j.parte * 100, 1)}% dos empregos do distrito são dessa área${j.parteNac ? ` (média da Alemanha: ${dec(j.parteNac * 100, 1)}%)` : ''}`;
+        const quant = j.contr >= 5000 ? 'muitas' : j.contr >= 1000 ? 'bastante' : j.contr >= 300 ? 'algumas' : 'poucas';
+        return {
+          s,
+          why: `${area.l}${area.palpite ? ' (palpite pelo que você escreveu; confirme na entrevista)' : ''}: ${fmt(j.contr)} contratações com carteira em 12 meses no distrito (BA, abr/2025–mar/2026; 100 = zero, 10 mil = nota cheia) vale 45%${j.reg != null ? `; ${fmt(j.reg)} na região até 30 km vale 25%` : ''}${pct} vale 15%; ${alq == null ? 'desemprego sem dado' : `desemprego geral ${dec(alq, 1)}%`} vale 15%`,
+          short: `${quant} contratações em ${area.l.split(' ')[0].replace(/,$/, '')} (${fmt(j.contr)}/ano)`,
+        };
+      }
+      if (prox == null && alq == null) return null;
       const s = sd == null ? prox : prox == null ? sd : 0.6 * sd + 0.4 * prox;
       const perto = c.gc_km == null ? '' : c.gc_km === 0 ? 'é cidade grande' : `${c.gc_km} km de ${String(c.gc_nome).split(',')[0]}`;
-      const nivel = alq == null ? '' : alq < 5 ? 'baixo' : alq < 8 ? 'médio' : 'alto';
       return {
         s,
-        why: `${alq == null ? 'desemprego sem dado' : `desemprego no distrito ${dec(alq, 1)}% (BA, nov/2026; 3% = nota cheia, 12% = zero) vale 60%`}; ${perto || 'sem distância'} (cidade de 100 mil+ perto = mais vagas) vale 40%`,
+        why: `${area ? 'sem dado de contratações na sua área para este distrito; ' : 'sem área de trabalho no perfil (marque no bloco B para contar as vagas da sua área); '}${alq == null ? 'desemprego sem dado' : `desemprego no distrito ${dec(alq, 1)}% (BA, nov/2026; 3% = nota cheia, 12% = zero) vale 60%`}; ${perto || 'sem distância'} (cidade de 100 mil+ perto = mais vagas) vale 40%`,
         short: alq == null ? perto : `desemprego ${nivel} (${dec(alq, 1)}%)${c.gc_km === 0 ? ', cidade grande' : ''}`,
       };
     },
