@@ -3,21 +3,41 @@
 // Penalidade de dado pobre: nota final = nota × (0,7 + 0,3 × completude).
 
 const clamp = x => Math.max(0, Math.min(1, x));
-const fmt = x => Math.round(x).toLocaleString('pt-BR');
+// formatadores criados uma vez só (criar um por cidade deixava o ranking 4× mais lento)
+const NF = [0, 1, 2].map(n => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n }));
+const fmt = x => NF[0].format(Math.round(x));
+const dec = (x, n) => NF[n].format(Number(x));
 
 // row = objeto com os campos da base (ver toCity) + detalhe opcional
 export const CRITERIA = {
   custo: {
     label: 'Custo de moradia', weightKey: 'custo',
     score: c => {
-      const wg = c.detail?.wg_room?.value;
+      const m2 = c.aluguel_m2, wg = c.detail?.wg_room?.value;
+      const extra = wg != null ? ` · quarto em WG ~${fmt(wg)} €` : '';
+      if (m2 != null) {
+        return { s: clamp((13 - m2) / 7), why: `aluguel frio médio dos contratos existentes: ${dec(m2, 2)} €/m² (Zensus 2022, maio/2022). 6 € ou menos = nota cheia, 13 € ou mais = zero${extra}`, short: `aluguel ${m2 <= 8 ? 'barato' : m2 <= 10.5 ? 'médio' : 'caro'} (${dec(m2, 2)} €/m²)${extra}` };
+      }
       if (wg == null) return null;
       return { s: clamp((900 - wg) / 600), why: `quarto em WG ~${fmt(wg)} €/mês (fonte: ${c.detail.wg_room.source_id})`, short: `quarto em WG ~${fmt(wg)} €/mês` };
     },
   },
   emprego: {
-    label: 'Acesso a mercado de trabalho (proxy)', weightKey: 'emprego',
-    score: c => (c.gc_km == null ? null : { s: clamp(1 - c.gc_km / 80), why: c.gc_km === 0 ? 'é uma cidade grande (100 mil+)' : `${c.gc_km} km até ${c.gc_nome} (cidade de 100 mil+), em linha reta. Proxy: ainda sem dado de desemprego`, short: c.gc_km === 0 ? 'é cidade grande (mais vagas de emprego)' : `${c.gc_km} km de ${String(c.gc_nome).split(',')[0]}, a cidade grande mais perto` }),
+    label: 'Mercado de trabalho', weightKey: 'emprego',
+    score: c => {
+      const prox = c.gc_km == null ? null : clamp(1 - c.gc_km / 80);
+      const alq = c.desemprego;
+      if (prox == null && alq == null) return null;
+      const sd = alq == null ? null : clamp((12 - alq) / 9); // 3% = nota cheia, 12% = zero
+      const s = sd == null ? prox : prox == null ? sd : 0.6 * sd + 0.4 * prox;
+      const perto = c.gc_km == null ? '' : c.gc_km === 0 ? 'é cidade grande' : `${c.gc_km} km de ${String(c.gc_nome).split(',')[0]}`;
+      const nivel = alq == null ? '' : alq < 5 ? 'baixo' : alq < 8 ? 'médio' : 'alto';
+      return {
+        s,
+        why: `${alq == null ? 'desemprego sem dado' : `desemprego no distrito ${dec(alq, 1)}% (BA, nov/2026; 3% = nota cheia, 12% = zero) vale 60%`}; ${perto || 'sem distância'} (cidade de 100 mil+ perto = mais vagas) vale 40%`,
+        short: alq == null ? perto : `desemprego ${nivel} (${dec(alq, 1)}%)${c.gc_km === 0 ? ', cidade grande' : ''}`,
+      };
+    },
   },
   universidade: {
     label: 'Universidades por perto', weightKey: 'universidade',
@@ -44,7 +64,23 @@ export const CRITERIA = {
     },
   },
   // pedidos no perfil, sem dado aberto ainda: aparecem como "sem dado" (nunca inventados)
-  clima: { label: 'Clima', weightKey: 'clima', score: () => null },
+  clima: {
+    label: 'Clima', weightKey: 'clima',
+    score: (c, p) => {
+      if (c.t_jan == null) return null;
+      const pref = p?.estilo?.clima_pref;
+      const inverno = clamp((c.t_jan + 2) / 6); // janeiro -2 °C = zero, 4 °C = nota cheia
+      const sol = c.sol_h == null ? null : clamp((c.sol_h - 1450) / 450); // 1450 h = zero, 1900 h = cheia
+      const neve = c.dias_geada == null ? null : clamp((c.dias_geada - 50) / 70);
+      const fonte = `DWD, média 1991–2020, estação ${c.clima_estacao} a ${dec(c.clima_km, 1)} km`;
+      let s, short, gosto;
+      if (pref === 'frio' && neve != null) { s = neve; gosto = 'gosta de frio e neve'; short = `${fmt(c.dias_geada)} dias de geada por ano`; }
+      else if (pref === 'sol' && sol != null) { s = sol; gosto = 'quer mais sol'; short = `${fmt(c.sol_h)} horas de sol por ano`; }
+      else if (pref === 'menos_frio') { s = inverno; gosto = 'quer inverno menos frio'; short = `janeiro com média de ${dec(c.t_jan, 1)} °C`; }
+      else { s = sol == null ? inverno : 0.5 * inverno + 0.5 * sol; gosto = 'sem preferência marcada: conta inverno mais ameno e mais sol'; short = `janeiro ${dec(c.t_jan, 1)} °C, ${fmt(c.sol_h)} h de sol/ano`; }
+      return { s, why: `${short}; você ${gosto} (${fonte})`, short: `${s >= 0.6 ? 'clima bom para você' : s < 0.35 ? 'clima pior para você' : 'clima médio'}: ${short}` };
+    },
+  },
   comunidade: { label: 'Comunidade brasileira', weightKey: 'comunidade', score: () => null },
   seguranca: { label: 'Segurança', weightKey: 'seguranca', score: () => null },
   cultura: { label: 'Vida cultural', weightKey: 'cultura', score: () => null },
@@ -57,7 +93,8 @@ export const PLANNED_FIELDS = 15;
 export function detailCompleteness(c) {
   const base = c.completeness || 0;
   if (!c.detail) return base;
-  const extra = ['wg_room', 'rent_m2', 'brazilian_community'].filter(k => c.detail[k]?.value != null).length;
+  // quarto_wg e comunidade vêm só do detalhe; aluguel_m2 só conta aqui se a base não tiver
+  const extra = ['wg_room', 'brazilian_community'].filter(k => c.detail[k]?.value != null).length + (c.aluguel_m2 == null && c.detail.rent_m2?.value != null ? 1 : 0);
   return Math.min(100, Math.round(base + (100 * extra) / PLANNED_FIELDS));
 }
 
@@ -73,7 +110,7 @@ export function weightsOf(profile) {
   const p = profile?.prioridades || {};
   const w = {};
   for (const [id, cr] of Object.entries(CRITERIA)) {
-    w[id] = cr.weightKey === '_tamanho' ? (profile?.estilo?.tamanho && profile.estilo.tamanho !== 'tanto_faz' ? 5 : 0) : +(p[cr.weightKey] ?? 5);
+    w[id] = cr.weightKey === '_tamanho' ? (['grande', 'media', 'pequena'].includes(profile?.estilo?.tamanho) ? 5 : 0) : +(p[cr.weightKey] ?? 5);
   }
   return w;
 }

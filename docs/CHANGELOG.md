@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 — 2026-12-17
+- data: clima de 10.939 cidades (DWD, médias 1991–2020 da estação mais perto: temperatura do ano, de janeiro e julho, sol, chuva, dias de calor e de geada).
+- data: aluguel frio médio por m² de 9.589 cidades (Zensus 2022, quadrículas de 1 km juntadas por cidade; conferido: até ~2% do número oficial de Berlim, Munique, Frankfurt e Stuttgart).
+- data: desemprego dos 401 distritos, novembro de 2026 (Statistik der BA, lida em arbeitslosenzahlen.de porque o portal da BA bloqueou acesso automático; conferido por amostra com relatórios regionais).
+- data: preço de quarto em WG de 10 cidades (WG-Gesucht/MMI inverno 2026/27 e texto de imprensa do empirica): Hamburgo, Colônia, Frankfurt, Bonn, Freiburg, Siegen, Greifswald e Wolfsburg entraram. Munique corrigida para 12,89 €/m² (a VDIV tinha escrito 12,98). 6 fontes novas (56).
+- feat: ranking com 3 critérios novos de verdade: custo (aluguel do Zensus), mercado de trabalho (desemprego 60% + cidade grande perto 40%) e clima pela sua preferência. Página da cidade com cartão de clima e aluguel/desemprego com fonte.
+- feat: entrevista com "Não sei" em quase toda pergunta (também em números e datas), mais opções (namorando, pós-graduação, "tanto faz", "em parte", "a pé", "o que for mais barato", 4 rotas novas no objetivo) e pergunta nova de clima. "Não sei" não conta como lacuna e vira "incerto" nos vistos.
+- perf: ranking 12× mais rápido (formatador de número criado uma vez só).
+- test: 28 testes (5 novos).
+
 ## 0.3.0 — 2026-12-17
 - fix: tabelas (custos, comparar, fontes) piscavam — a animação das estrelas usava a classe `tw`, já usada nas tabelas. Agora `sc-tw`.
 - fix: retângulo ao tocar nos botões no Android (tap highlight) removido; botões afundam de leve ao tocar.

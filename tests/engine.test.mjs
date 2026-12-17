@@ -214,8 +214,48 @@ test('ranking: motivos em linguagem simples (✓ e ✗) batem com as notas', () 
   const c = { ags: 'x', nome: 'Teste', pop: 600000, gc_km: 0, gc_nome: 'Teste', aero_km: 140, aero_iata: 'XXX', uni_km: 2, uni_25km: 12, completeness: 47 };
   const it = scoreCity(c, { estilo: { tamanho: 'grande' }, prioridades: { emprego: 9, aeroporto: 8, universidade: 5 } });
   const m = reasons(it);
-  assert.ok(m.pros.includes('é cidade grande (mais vagas de emprego)'));
+  assert.ok(m.pros.includes('é cidade grande'));
   assert.ok(m.pros.some(x => x.includes('faculdade')));
   assert.ok(m.cons.some(x => x.includes('aeroporto grande (XXX) a 140 km')));
   assert.ok(m.semDado.includes('Clima'));
+});
+
+test('ranking: custo usa o aluguel do Zensus (mais barato = nota maior)', () => {
+  const barata = scoreCity({ aluguel_m2: 6.5, completeness: 67 }, { prioridades: { custo: 10 } });
+  const cara = scoreCity({ aluguel_m2: 12.9, completeness: 67 }, { prioridades: { custo: 10 } });
+  const nota = it => it.parts.find(p => p.id === 'custo').score;
+  assert.ok(nota(barata) > 0.9 && nota(cara) < 0.05);
+  assert.ok(reasons(barata).pros.some(x => x.startsWith('aluguel barato')));
+});
+
+test('ranking: emprego mistura desemprego do distrito (60%) e cidade grande perto (40%)', () => {
+  const it = scoreCity({ desemprego: 3, gc_km: 80, gc_nome: 'X', completeness: 67 }, { prioridades: { emprego: 10 } });
+  const p = it.parts.find(x => x.id === 'emprego');
+  assert.ok(Math.abs(p.score - 0.6) < 1e-9);
+  assert.ok(p.short.startsWith('desemprego baixo'));
+});
+
+test('ranking: clima segue a preferência da entrevista', () => {
+  const ensolarada = { t_jan: 0, sol_h: 1900, dias_geada: 60, clima_estacao: 'A', clima_km: 1, completeness: 67 };
+  const nevada = { t_jan: -2, sol_h: 1450, dias_geada: 120, clima_estacao: 'B', clima_km: 1, completeness: 67 };
+  const nota = (c, pref) => scoreCity(c, { estilo: { clima_pref: pref }, prioridades: { clima: 10 } }).parts.find(p => p.id === 'clima').score;
+  assert.ok(nota(ensolarada, 'sol') > nota(nevada, 'sol'));
+  assert.ok(nota(nevada, 'frio') > nota(ensolarada, 'frio'));
+  assert.ok(nota(ensolarada, 'nao_sei') >= 0 && nota(ensolarada, 'nao_sei') <= 1); // "Não sei" usa o padrão
+});
+
+test('entrevista: "Não sei" não quebra as regras de visto e pós conta como superior', () => {
+  const f = flat({ formacao: { nivel: 'pos' }, idiomas: { alemao: 'nao_sei' } });
+  assert.equal(f.formacao, 'superior');
+  assert.equal(rule({ field: 'alemao', op: '>=', value: 'A1' }, f), null);
+});
+
+test('base: clima, aluguel e desemprego chegaram para as grandes cidades', { skip: !existsSync(new URL('../data/cities/base.json', import.meta.url)) }, () => {
+  const b = ler('data/cities/base.json');
+  const c = toCity(b.fields, b.rows.find(r => r[0] === '09162000'));
+  assert.ok(c.t_ano > 5 && c.t_ano < 15 && c.sol_h > 1000);
+  assert.ok(c.aluguel_m2 > 10 && c.aluguel_m2 < 16); // Munique: oficial 12,89
+  assert.ok(c.desemprego > 0 && c.desemprego < 20);
+  const comDesemprego = new Set(b.rows.filter(r => r[b.fields.indexOf('desemprego')] != null).map(r => r[3]));
+  assert.equal(comDesemprego.size, Object.keys(b.distritos).length);
 });

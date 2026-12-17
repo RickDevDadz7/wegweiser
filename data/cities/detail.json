@@ -1,37 +1,596 @@
 {
   "schema": "city-detail/1",
-  "wave": "MVP (Onda 1 começou com 3 cidades)",
+  "wave": "Onda 2 (dez/2026): 10 cidades com preço de quarto em WG pesquisado",
   "notes": "Camada Detalhe: pesquisada à mão. Campo sem fonte confiável = null + 'unknown'. População, coordenadas e distâncias vêm da Camada Base (mesmo AGS).",
   "cities": [
     {
-      "ags": "11000000", "name": "Berlin", "state": "Berlin",
-      "wg_room": { "value": 650, "unit": "por mês, mediana de anúncios (aluguel quente)", "currency": "EUR", "source_id": "wg-gesucht-ws2627", "retrieved_at": "2026-12-17", "confidence": "medium", "notes": "Inverno 2026/27. A empirica cita 600 € (preço padrão de quarto sem móveis) — só como conferência." },
-      "rent_m2": { "value": 7.67, "unit": "aluguel frio por m² (contratos existentes, 2022)", "currency": "EUR", "source_id": "vdiv-zensus", "retrieved_at": "2026-12-17", "confidence": "low", "notes": "Zensus 2022 citado pela VDIV. É a média de contratos antigos; anúncios novos são bem mais caros." },
-      "housing_difficulty": { "value": null, "status": "unknown", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "Sem índice oficial encontrado. A WG-Gesucht relata procura muito maior que a oferta no inverno 2026/27." },
-      "auslaenderbehoerde": { "value": null, "status": "unknown", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "Prazos de agendamento não encontrados em fonte oficial. A pesquisar (Onda 1)." },
-      "brazilian_community": { "value": null, "status": "unknown", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "Dado por distrito existe na estatística de estrangeiros (Destatis), ainda não importado." },
-      "highlights": ["Maior mercado de startups e TI do país", "Muitas vagas em inglês", "Moradia muito disputada"],
-      "highlights_source": { "source_id": null, "confidence": "low", "notes": "Observações gerais, ainda sem número. Tratar como hipótese." }
+      "ags": "11000000",
+      "name": "Berlin",
+      "state": "Berlin",
+      "wg_room": {
+        "value": 650,
+        "unit": "por mês, mediana de anúncios (aluguel quente)",
+        "currency": "EUR",
+        "source_id": "wg-gesucht-ws2627",
+        "retrieved_at": "2026-12-17",
+        "confidence": "medium",
+        "notes": "Inverno 2026/27. A empirica cita 600 € (preço padrão de quarto sem móveis) — só como conferência."
+      },
+      "rent_m2": {
+        "value": 7.67,
+        "unit": "aluguel frio por m² (contratos existentes, 2022)",
+        "currency": "EUR",
+        "source_id": "bb-zensus-miete",
+        "retrieved_at": "2026-12-17",
+        "confidence": "high",
+        "notes": "Zensus 2022 (maio/2022), contratos existentes, confirmado pelo instituto de estatística Berlim-Brandenburgo. Anúncios novos são bem mais caros."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado. A WG-Gesucht relata procura muito maior que a oferta no inverno 2026/27."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Prazos de agendamento não encontrados em fonte oficial. A pesquisar (Onda 1)."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Dado por distrito existe na estatística de estrangeiros (Destatis), ainda não importado."
+      },
+      "highlights": [
+        "Maior mercado de startups e TI do país",
+        "Muitas vagas em inglês",
+        "Moradia muito disputada"
+      ],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Observações gerais, ainda sem número. Tratar como hipótese."
+      }
     },
     {
-      "ags": "09162000", "name": "München", "state": "Bayern",
-      "wg_room": { "value": 850, "unit": "por mês, mediana de anúncios (aluguel quente)", "currency": "EUR", "source_id": "wg-gesucht-ws2627", "retrieved_at": "2026-12-17", "confidence": "medium", "notes": "Inverno 2026/27, o mais caro do país. A empirica cita 790 € — só conferência." },
-      "rent_m2": { "value": 12.98, "unit": "aluguel frio por m² (contratos existentes, 2022)", "currency": "EUR", "source_id": "vdiv-zensus", "retrieved_at": "2026-12-17", "confidence": "low", "notes": "Zensus 2022 citado pela VDIV; a Haufe cita 12,89 €. Divergência não resolvida." },
-      "housing_difficulty": { "value": null, "status": "unknown", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "Sem índice oficial encontrado." },
-      "auslaenderbehoerde": { "value": null, "status": "unknown", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "A Ausländerbehörde de Munique informa até 12 meses para a Niederlassungserlaubnis da Blue Card (fonte: stadt.muenchen.de). Agendamento inicial: a pesquisar." },
-      "brazilian_community": { "value": null, "status": "unknown", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "A importar da estatística de estrangeiros." },
-      "highlights": ["Salários altos", "Aluguel mais caro do país", "Perto dos Alpes"],
-      "highlights_source": { "source_id": null, "confidence": "low", "notes": "Observações gerais, ainda sem número. Tratar como hipótese." }
+      "ags": "09162000",
+      "name": "München",
+      "state": "Bayern",
+      "wg_room": {
+        "value": 850,
+        "unit": "por mês, mediana de anúncios (aluguel quente)",
+        "currency": "EUR",
+        "source_id": "wg-gesucht-ws2627",
+        "retrieved_at": "2026-12-17",
+        "confidence": "medium",
+        "notes": "Inverno 2026/27, o mais caro do país. A empirica cita 790 € — só conferência."
+      },
+      "rent_m2": {
+        "value": 12.89,
+        "unit": "aluguel frio por m² (contratos existentes, 2022)",
+        "currency": "EUR",
+        "source_id": "mieterbund-zensus",
+        "retrieved_at": "2026-12-17",
+        "confidence": "high",
+        "notes": "Zensus 2022 (maio/2022), contratos existentes. A VDIV publicou 12,98 (provável erro de digitação); Mieterbund e Haufe dão 12,89. Anúncios novos são bem mais caros."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A Ausländerbehörde de Munique informa até 12 meses para a Niederlassungserlaubnis da Blue Card (fonte: stadt.muenchen.de). Agendamento inicial: a pesquisar."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A importar da estatística de estrangeiros."
+      },
+      "highlights": [
+        "Salários altos",
+        "Aluguel mais caro do país",
+        "Perto dos Alpes"
+      ],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Observações gerais, ainda sem número. Tratar como hipótese."
+      }
     },
     {
-      "ags": "14713000", "name": "Leipzig", "state": "Sachsen",
-      "wg_room": { "value": null, "status": "unknown", "unit": "por mês", "currency": "EUR", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "A WG-Gesucht não publica o valor de Leipzig no texto aberto; a GEW cita 400 € sem data clara. Preencha com o que achar em anúncios." },
-      "rent_m2": { "value": null, "status": "unknown", "unit": "aluguel frio por m²", "currency": "EUR", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "Valor do Zensus 2022 para Leipzig não encontrado em fonte aberta lida." },
-      "housing_difficulty": { "value": null, "status": "unknown", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "Sem índice oficial encontrado." },
-      "auslaenderbehoerde": { "value": null, "status": "unknown", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "A pesquisar." },
-      "brazilian_community": { "value": null, "status": "unknown", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "A importar da estatística de estrangeiros." },
-      "highlights": ["Custo de vida menor que Berlim e Munique", "Cidade universitária", "Aeroporto LEJ perto"],
-      "highlights_source": { "source_id": null, "confidence": "low", "notes": "Observações gerais, ainda sem número. Tratar como hipótese." }
+      "ags": "14713000",
+      "name": "Leipzig",
+      "state": "Sachsen",
+      "wg_room": {
+        "value": null,
+        "status": "unknown",
+        "unit": "por mês",
+        "currency": "EUR",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A WG-Gesucht não publica o valor de Leipzig no texto aberto; a GEW cita 400 € sem data clara. Preencha com o que achar em anúncios."
+      },
+      "rent_m2": {
+        "value": null,
+        "status": "unknown",
+        "unit": "aluguel frio por m²",
+        "currency": "EUR",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Valor do Zensus 2022 para Leipzig não encontrado em fonte aberta lida."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A pesquisar."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A importar da estatística de estrangeiros."
+      },
+      "highlights": [
+        "Custo de vida menor que Berlim e Munique",
+        "Cidade universitária",
+        "Aeroporto LEJ perto"
+      ],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Observações gerais, ainda sem número. Tratar como hipótese."
+      }
+    },
+    {
+      "ags": "02000000",
+      "name": "Hamburg",
+      "state": "Hamburg",
+      "wg_room": {
+        "value": 650,
+        "unit": "por mês (mediana de anúncios na WG-Gesucht, inverno 2026/27 (MMI))",
+        "currency": "EUR",
+        "source_id": "wg-gesucht-ws2627",
+        "retrieved_at": "2026-12-17",
+        "confidence": "medium",
+        "notes": "Conferência: empirica: 659 €. Valor típico de quarto em república; o seu pode variar bastante."
+      },
+      "rent_m2": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Use a estimativa da base (Zensus 2022 por quadrícula), mostrada na página da cidade."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A pesquisar."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "O Zensus por país não separa o Brasil; a pesquisar."
+      },
+      "highlights": [],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Ainda sem destaques pesquisados."
+      }
+    },
+    {
+      "ags": "05315000",
+      "name": "Köln",
+      "state": "Nordrhein-Westfalen",
+      "wg_room": {
+        "value": 640,
+        "unit": "por mês (mediana de anúncios na WG-Gesucht, inverno 2026/27 (MMI))",
+        "currency": "EUR",
+        "source_id": "wg-gesucht-ws2627",
+        "retrieved_at": "2026-12-17",
+        "confidence": "medium",
+        "notes": "Conferência: empirica: 630 €. Valor típico de quarto em república; o seu pode variar bastante."
+      },
+      "rent_m2": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Use a estimativa da base (Zensus 2022 por quadrícula), mostrada na página da cidade."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A pesquisar."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "O Zensus por país não separa o Brasil; a pesquisar."
+      },
+      "highlights": [],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Ainda sem destaques pesquisados."
+      }
+    },
+    {
+      "ags": "06412000",
+      "name": "Frankfurt am Main",
+      "state": "Hessen",
+      "wg_room": {
+        "value": 630,
+        "unit": "por mês (mediana de anúncios na WG-Gesucht, inverno 2026/27 (MMI))",
+        "currency": "EUR",
+        "source_id": "wg-gesucht-ws2627",
+        "retrieved_at": "2026-12-17",
+        "confidence": "medium",
+        "notes": "Conferência: empirica: 620 €. Valor típico de quarto em república; o seu pode variar bastante."
+      },
+      "rent_m2": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Use a estimativa da base (Zensus 2022 por quadrícula), mostrada na página da cidade."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A pesquisar."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "O Zensus por país não separa o Brasil; a pesquisar."
+      },
+      "highlights": [],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Ainda sem destaques pesquisados."
+      }
+    },
+    {
+      "ags": "05314000",
+      "name": "Bonn",
+      "state": "Nordrhein-Westfalen",
+      "wg_room": {
+        "value": 565,
+        "unit": "por mês (mediana de anúncios na WG-Gesucht, inverno 2026/27 (MMI))",
+        "currency": "EUR",
+        "source_id": "wg-gesucht-ws2627",
+        "retrieved_at": "2026-12-17",
+        "confidence": "medium",
+        "notes": "Valor típico de quarto em república; o seu pode variar bastante."
+      },
+      "rent_m2": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Use a estimativa da base (Zensus 2022 por quadrícula), mostrada na página da cidade."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A pesquisar."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "O Zensus por país não separa o Brasil; a pesquisar."
+      },
+      "highlights": [],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Ainda sem destaques pesquisados."
+      }
+    },
+    {
+      "ags": "08311000",
+      "name": "Freiburg im Breisgau",
+      "state": "Baden-Württemberg",
+      "wg_room": {
+        "value": 600,
+        "unit": "por mês (preço padrão de quarto SEM móveis, aluguel quente, 10–30 m², 15/08/2026 (empirica))",
+        "currency": "EUR",
+        "source_id": "empirica-ws2026",
+        "retrieved_at": "2026-12-17",
+        "confidence": "medium",
+        "notes": "Valor típico de quarto em república; o seu pode variar bastante."
+      },
+      "rent_m2": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Use a estimativa da base (Zensus 2022 por quadrícula), mostrada na página da cidade."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A pesquisar."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "O Zensus por país não separa o Brasil; a pesquisar."
+      },
+      "highlights": [],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Ainda sem destaques pesquisados."
+      }
+    },
+    {
+      "ags": "05970040",
+      "name": "Siegen",
+      "state": "Nordrhein-Westfalen",
+      "wg_room": {
+        "value": 365,
+        "unit": "por mês (preço padrão de quarto SEM móveis, aluguel quente, 10–30 m², 15/08/2026 (empirica))",
+        "currency": "EUR",
+        "source_id": "empirica-ws2026",
+        "retrieved_at": "2026-12-17",
+        "confidence": "medium",
+        "notes": "Valor típico de quarto em república; o seu pode variar bastante."
+      },
+      "rent_m2": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Use a estimativa da base (Zensus 2022 por quadrícula), mostrada na página da cidade."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A pesquisar."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "O Zensus por país não separa o Brasil; a pesquisar."
+      },
+      "highlights": [],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Ainda sem destaques pesquisados."
+      }
+    },
+    {
+      "ags": "13075039",
+      "name": "Greifswald",
+      "state": "Mecklenburg-Vorpommern",
+      "wg_room": {
+        "value": 350,
+        "unit": "por mês (preço padrão de quarto SEM móveis, aluguel quente, 10–30 m², 15/08/2026 (empirica))",
+        "currency": "EUR",
+        "source_id": "empirica-ws2026",
+        "retrieved_at": "2026-12-17",
+        "confidence": "medium",
+        "notes": "Valor típico de quarto em república; o seu pode variar bastante."
+      },
+      "rent_m2": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Use a estimativa da base (Zensus 2022 por quadrícula), mostrada na página da cidade."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A pesquisar."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "O Zensus por país não separa o Brasil; a pesquisar."
+      },
+      "highlights": [],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Ainda sem destaques pesquisados."
+      }
+    },
+    {
+      "ags": "03103000",
+      "name": "Wolfsburg",
+      "state": "Niedersachsen",
+      "wg_room": {
+        "value": 306,
+        "unit": "por mês (preço padrão de quarto SEM móveis, aluguel quente, 10–30 m², 15/08/2026 (empirica))",
+        "currency": "EUR",
+        "source_id": "empirica-ws2026",
+        "retrieved_at": "2026-12-17",
+        "confidence": "medium",
+        "notes": "Conferência: a empirica diz que é o mais barato das 121 cidades. Valor típico de quarto em república; o seu pode variar bastante."
+      },
+      "rent_m2": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Use a estimativa da base (Zensus 2022 por quadrícula), mostrada na página da cidade."
+      },
+      "housing_difficulty": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "Sem índice oficial encontrado."
+      },
+      "auslaenderbehoerde": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "A pesquisar."
+      },
+      "brazilian_community": {
+        "value": null,
+        "status": "unknown",
+        "source_id": null,
+        "retrieved_at": "2026-12-17",
+        "confidence": "low",
+        "notes": "O Zensus por país não separa o Brasil; a pesquisar."
+      },
+      "highlights": [],
+      "highlights_source": {
+        "source_id": null,
+        "confidence": "low",
+        "notes": "Ainda sem destaques pesquisados."
+      }
     }
   ]
 }

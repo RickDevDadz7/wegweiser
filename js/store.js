@@ -9,11 +9,12 @@ export function emptyProfile() {
     idiomas: { alemao: 'nenhum', alemao_meta: 'B1', ingles: '', certificados: '' },
     objetivo: { rota: 'decidindo', chegada: '', aceita: '' },
     financeiro: { reserva_brl: null, aporte_brl: null, crescimento_pct: 0, renda_brl: null, dividas_brl: null, ajuda_familia: '', risco: 'medio', bolsa: false, inflacao_pct: 4, buffer_pct: 10 },
-    estilo: { tamanho: 'tanto_faz', clima: '', natureza: false, noite: false, cultura: false, comunidade_br: false, transporte: '', remoto: false },
-    moradia: { tipo: 'wg', mobiliado: true, orcamento_eur: null },
+    estilo: { tamanho: 'tanto_faz', clima_pref: null, clima: '', natureza: null, noite: null, cultura: null, comunidade_br: null, transporte: '', remoto: null },
+    moradia: { tipo: 'wg', mobiliado: null, orcamento_eur: null },
     documentos: { passaporte_validade: '', certidoes: false, antecedentes: false, apostila: false, traducao: false, cnh: false },
     prioridades: { custo: 5, emprego: 5, universidade: 5, moradia: 5, clima: 5, comunidade: 5, seguranca: 5, cultura: 5, pet: 0, aeroporto: 5 },
     projeto: { horas_dia: null, primeiro: '' },
+    naosei: [], // números e datas respondidos com "Não sei"
   };
 }
 

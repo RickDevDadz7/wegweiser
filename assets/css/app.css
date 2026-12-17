@@ -241,3 +241,12 @@ details.como ul, details.pend ul { margin: .4rem 0 .2rem; padding-left: 1.1rem; 
 details.pend > summary { color: var(--maybe); }
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; } .filters .wide { grid-column: 1 / -1; }
 @media (min-width: 600px) { .filters { grid-template-columns: 2fr 1fr 1fr; } .filters .wide { grid-column: auto; } }
+
+/* "Não sei" na entrevista */
+.chip.ns { border-style: dashed; color: var(--muted, inherit); }
+.chip.ns.on { border-style: solid; color: #fff; }
+:root[data-theme=dark] .chip.ns.on { color: #071526; }
+.nsrow { gap: .5rem; align-items: center; flex-wrap: nowrap; }
+.nsrow input { flex: 1; min-width: 0; }
+.nsrow .chip { flex: none; white-space: nowrap; }
+.nsrow input:disabled { opacity: .45; }

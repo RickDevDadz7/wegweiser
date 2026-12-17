@@ -1,12 +1,12 @@
 # PROJECT_STATUS — Wegweiser
 
-Atualizado: 2026-12-17 · Skill: Software Lab · Versão: 0.2.0 · Repo: https://github.com/RickDevDadz7/wegweiser (público)
+Atualizado: 2026-12-17 · Skill: Software Lab · Versão: 0.4.0 · Repo: https://github.com/RickDevDadz7/wegweiser (público)
 
 ## Pronto [V]
-- Motores com testes (22/22): poupança, custos, ranking, rotas, linha do tempo, validade.
-- Camada Base: 10.943 municípios (Destatis 30/09/2026 + Wikidata), `build-base.py` repetível (~9 s).
-- Camada Detalhe: Berlim, Munique, Leipzig (Leipzig com WG e aluguel "dado incompleto").
-- 19 rotas para a Alemanha com fonte (Working Holiday, Au-pair, curso de alemão, estudo, Ausbildung, Chancenkarte, Blaue Karte, Fachkraft, TI sem diploma, voluntariado, negócio próprio, família, cidadania etc.). 50 fontes, 23 valores oficiais. `validate-data.mjs` OK.
+- Motores com testes (28/28): poupança, custos, ranking, rotas, linha do tempo, validade.
+- Camada Base: 10.943 municípios (Destatis 30/09/2026 + Wikidata) com clima DWD (10.939), aluguel Zensus 2022 (9.589) e desemprego BA nov/2026 (401 distritos). `build-base.py` repetível (~25 s).
+- Camada Detalhe: 11 cidades, 10 com preço de quarto em WG (Leipzig ainda sem).
+- 19 rotas para a Alemanha com fonte (Working Holiday, Au-pair, curso de alemão, estudo, Ausbildung, Chancenkarte, Blaue Karte, Fachkraft, TI sem diploma, voluntariado, negócio próprio, família, cidadania etc.). 56 fontes, 23 valores oficiais. `validate-data.mjs` OK.
 - Visual 0.2.0: 12 paisagens SVG (dia/noite) que trocam por página; botão sol/lua com transição em círculo (View Transitions). Testado no navegador do app em 375 px, 18 telas sem erro de JS.
 - Atualização automática do site: service worker testado no Brave sem janela (0.1.0). Parte Android: Capgo OTA + Releases (igual ao TAIREN).
 
@@ -19,4 +19,4 @@ Atualizado: 2026-12-17 · Skill: Software Lab · Versão: 0.2.0 · Repo: https:/
 2. Fazer a entrevista no app (Fase 0) com os dados reais — fica só no celular.
 
 ## Próximas ondas de dados
-Aluguel por município (Zensus por grade), clima (DWD), desemprego (BA), serviços (OSM), comunidade brasileira (estatística de estrangeiros), Ausländerbehörde, animais (MAPA/UE), mercados/telefonia/bancos, Onda 1 completa (16 capitais + 300 mil+ + cidades universitárias). Rotas: conferir salário mínimo 2026 de TI sem diploma, regras de trabalho do curso de alemão e da busca de vaga de faculdade.
+Feito na 0.4.0: aluguel por município (Zensus por grade), clima (DWD), desemprego por distrito (BA). Falta: desemprego direto da API da BA (o portal deu 429), vagas por cidade (API Jobsuche da BA), serviços (OSM), comunidade brasileira (estatística de estrangeiros), Ausländerbehörde, animais (MAPA/UE), mercados/telefonia/bancos, Onda 1 completa (16 capitais + 300 mil+ + cidades universitárias). Rotas: conferir salário mínimo 2026 de TI sem diploma, regras de trabalho do curso de alemão e da busca de vaga de faculdade.

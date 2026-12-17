@@ -23,6 +23,7 @@ from datetime import date
 
 sys.path.insert(0, os.path.dirname(__file__))
 import xlsx  # noqa: E402
+import extras  # noqa: E402
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(RAIZ, 'scripts', 'cache')
@@ -96,7 +97,7 @@ def main():
     datas = {k: date.fromtimestamp(os.path.getmtime(p)).isoformat() for k, p in (('gv', gv), ('ap', ap), ('un', un))}
 
     # --- municípios (Satzart 60) + nomes de estados (10) e distritos (40)
-    estados, distritos, munis, titulo = {}, {}, [], ''
+    estados, distritos, munis, titulo, dist_tipo = {}, {}, [], '', {}
     for r in xlsx.rows(gv):
         r = r + [''] * (20 - len(r))
         if not titulo and r[0].startswith('Gemeinden'):
@@ -105,6 +106,7 @@ def main():
             estados[r[2]] = r[7]
         elif r[0] == '40':
             distritos[r[2] + r[3] + r[4]] = r[7]
+            dist_tipo[r[2] + r[3] + r[4]] = (r[7], r[1])
         elif r[0] == '60':
             lat, lon = num(r[15]), num(r[14])
             munis.append({
@@ -132,6 +134,30 @@ def main():
     grandes = [m for m in munis if (m['pop'] or 0) >= 100000 and m['lat'] is not None]
     print('aeroportos:', len(aeros), '| hochschulen:', len(unis), '| großstädte:', len(grandes))
 
+    # --- clima (DWD 1991–2020, estação mais próxima) e aluguel (Zensus 2022, quadrículas de 1 km)
+    dwd = os.path.join(CACHE, 'dwd')
+    extras.baixar_dwd(dwd, forcar)
+    clima = extras.clima(munis, dwd)
+    datas['dwd'] = date.fromtimestamp(os.path.getmtime(os.path.join(dwd, 'Temperatur_1991-2020.txt'))).isoformat()
+    zcsv = os.path.join(CACHE, 'zensus', 'Zensus2022_Durchschn_Nettokaltmiete_Anzahl_der_Wohnungen_1km-Gitter.csv')
+    if not os.path.exists(zcsv):
+        import zipfile
+        zz = os.path.join(CACHE, 'zensus', 'miete.zip')
+        os.makedirs(os.path.dirname(zz), exist_ok=True)
+        if not os.path.exists(zz):
+            baixar(extras.ZENSUS_MIETE, zz)
+        with zipfile.ZipFile(zz) as z:
+            n = [x for x in z.namelist() if x.endswith('_1km-Gitter.csv')][0]
+            with z.open(n) as a, open(zcsv, 'wb') as b:
+                b.write(a.read())
+    alug = extras.aluguel(munis, zcsv)
+    zzip = os.path.join(CACHE, 'zensus', 'miete.zip')  # data do download (o CSV guarda a data do arquivo original)
+    datas['zensus'] = date.fromtimestamp(os.path.getmtime(zzip if os.path.exists(zzip) else zcsv)).isoformat()
+    alo, alo_uf, alo_mes, alo_falta = extras.desemprego(os.path.join(CACHE, 'alo'), dist_tipo, forcar)
+    datas['alo'] = date.fromtimestamp(os.path.getmtime(os.path.join(CACHE, 'alo', 'bayern.html'))).isoformat()
+    print('desemprego:', len(alo), 'distritos,', alo_mes, '| sem casar:', alo_falta)
+    print('clima:', sum(1 for v in clima.values() if 't_ano' in v), '| aluguel zensus:', len(alug))
+
     linhas = []
     for m in munis:
         tem = {'populacao': m['pop'] is not None, 'area': m['area'] is not None,
@@ -146,13 +172,22 @@ def main():
             dists = [km(m['lat'], m['lon'], u['lat'], u['lon']) for u in unis]
             gu = round(min(dists), 1)
             nu25 = sum(1 for x in dists if x <= 25)
-        tem.update({'cidade_grande': gc is not None, 'aeroporto': ga is not None, 'universidade': gu is not None})
+        cl = clima.get(m['ags'], {})
+        al = alug.get(m['ags'])
+        tem.update({'cidade_grande': gc is not None, 'aeroporto': ga is not None, 'universidade': gu is not None,
+                    'clima': 't_ano' in cl, 'aluguel_m2': al is not None,
+                    'desemprego': (alo.get(m['kreis']) or (None,))[0] is not None})
         comp = round(100 * sum(tem.values()) / len(CAMPOS_PLANEJADOS))
         linhas.append([m['ags'], m['nome'], m['uf'], m['kreis'], m['pop'], m['area'], m['dens'],
                        m['lat'], m['lon'], m['urb'],
                        gc[0] if gc else None, gc[1] if gc else None,
                        ga[0] if ga else None, ga[1] if ga else None,
-                       gu, nu25, comp])
+                       gu, nu25,
+                       cl.get('t_ano'), cl.get('t_jan'), cl.get('t_jul'), cl.get('sol_h'), cl.get('chuva_mm'),
+                       cl.get('dias_quentes'), cl.get('dias_geada'), cl.get('estacao'), cl.get('km'),
+                       al[0] if al else None, al[1] if al else None,
+                       (alo.get(m['kreis']) or (None,))[0],
+                       comp])
 
     fonte_gv = {'source_id': 'destatis-gv', 'retrieved_at': datas['gv'], 'confidence': 'high', 'estimated': False}
     base = {
@@ -162,7 +197,9 @@ def main():
         'titulo_fonte': titulo,
         'campos_planejados': CAMPOS_PLANEJADOS,
         'fields': ['ags', 'nome', 'uf', 'kreis', 'pop', 'area_km2', 'dens', 'lat', 'lon', 'urb',
-                   'gc_nome', 'gc_km', 'aero_iata', 'aero_km', 'uni_km', 'uni_25km', 'completeness'],
+                   'gc_nome', 'gc_km', 'aero_iata', 'aero_km', 'uni_km', 'uni_25km',
+                   't_ano', 't_jan', 't_jul', 'sol_h', 'chuva_mm', 'dias_quentes', 'dias_geada', 'clima_estacao', 'clima_km',
+                   'aluguel_m2', 'aluguel_n', 'desemprego', 'completeness'],
         'field_meta': {
             'ags': {**fonte_gv, 'unit': 'Amtlicher Gemeindeschlüssel'},
             'nome': fonte_gv, 'uf': fonte_gv, 'kreis': fonte_gv,
@@ -183,10 +220,33 @@ def main():
                        'estimated': True, 'notes': 'Hochschule mais próxima (universidade, FH, TU, artes) no Wikidata'},
             'uni_25km': {'source_id': 'wikidata', 'retrieved_at': datas['un'], 'confidence': 'medium', 'unit': 'Hochschulen',
                          'estimated': True, 'notes': 'quantas Hochschulen a até 25 km'},
+            **{k: {'source_id': 'dwd-mean-9120', 'retrieved_at': datas['dwd'], 'confidence': 'high' if k != 'dias_quentes' else 'medium',
+                   'estimated': True, 'unit': u,
+                   'notes': 'média 1991–2020 da estação do DWD mais próxima (até 40 km); não é medida no centro da cidade'}
+               for k, u in (('t_ano', '°C'), ('t_jan', '°C'), ('t_jul', '°C'), ('sol_h', 'horas de sol/ano'),
+                            ('chuva_mm', 'mm/ano'), ('dias_quentes', 'dias/ano com máxima >= 30 °C'),
+                            ('dias_geada', 'dias/ano com mínima < 0 °C'))},
+            'clima_estacao': {'source_id': 'dwd-mean-9120', 'retrieved_at': datas['dwd'], 'confidence': 'high',
+                              'notes': 'nome da estação meteorológica usada'},
+            'clima_km': {'source_id': 'dwd-mean-9120', 'retrieved_at': datas['dwd'], 'confidence': 'high', 'unit': 'km',
+                         'estimated': True, 'notes': 'distância em linha reta do centro do município até a estação'},
+            'aluguel_m2': {'source_id': 'zensus2022-miete', 'retrieved_at': datas['zensus'], 'confidence': 'medium',
+                           'estimated': True, 'unit': '€/m² (aluguel frio, sem contas)',
+                           'notes': 'Zensus 2022 (maio/2022), conferido: fica até ~2% acima do número oficial por cidade (ex.: Berlim 7,82 x 7,67; Munique 12,99 x 12,89). Média dos aluguéis EXISTENTES nas quadrículas de 1 km '
+                                    'atribuídas ao município, ponderada por nº de apartamentos. Contratos novos hoje '
+                                    'costumam ser bem mais caros. Use para comparar cidades, não como preço atual.'},
+            'aluguel_n': {'source_id': 'zensus2022-miete', 'retrieved_at': datas['zensus'], 'confidence': 'medium',
+                          'unit': 'apartamentos alugados na amostra', 'notes': 'menos de 30: o valor não é mostrado'},
+            'desemprego': {'source_id': 'ba-alo-kreise', 'retrieved_at': datas['alo'], 'confidence': 'medium',
+                           'unit': '% (todos os civis economicamente ativos)',
+                           'notes': f'taxa de desemprego do DISTRITO (Kreis) inteiro, {alo_mes}. Estatística da BA, lida em '
+                                    'arbeitslosenzahlen.de (o portal da BA recusou acesso automático); conferida por amostra '
+                                    'com relatórios regionais da BA/IHK. Estrangeiros costumam ter taxa bem maior.'},
             'completeness': {'source_id': 'wegweiser', 'retrieved_at': hoje, 'confidence': 'high', 'unit': '%',
                              'notes': 'campos com dado / campos planejados'},
         },
         'estados': estados,
+        'desemprego_uf': {'mes': alo_mes, 'source_id': 'ba-alo-kreise', 'retrieved_at': datas['alo'], 'valores': alo_uf},
         'distritos': distritos,
         'aeroportos': [{k: a[k] for k in ('iata', 'nome', 'pax')} for a in sorted(aeros, key=lambda a: -a['pax'])],
         'rows': linhas,

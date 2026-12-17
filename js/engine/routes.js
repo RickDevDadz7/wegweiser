@@ -8,7 +8,7 @@ const nivel = x => CEFR.indexOf(x);
 export function flat(p = {}) {
   return {
     idade: p.pessoal?.idade ?? null,
-    formacao: p.formacao?.nivel ?? null,
+    formacao: p.formacao?.nivel === 'pos' ? 'superior' : p.formacao?.nivel ?? null, // pós conta como superior completo
     reconhecido: p.formacao?.reconhecido ?? null,
     experiencia_anos: p.formacao?.experiencia_anos ?? null,
     alemao: p.idiomas?.alemao ?? null,
