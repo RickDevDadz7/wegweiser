@@ -747,7 +747,30 @@
      "id": "oferta",
      "text": "Oferta de emprego com salário ≥ 50.700 €/ano (45.934,20 € em profissões em falta, como TI), valores de 2026",
      "check": {
-      "manual": true
+      "manual": true,
+      "hint": {
+       "any": [
+        {
+         "field": "salario_anual",
+         "op": ">=",
+         "value": 50700
+        },
+        {
+         "all": [
+          {
+           "field": "area_trabalho",
+           "op": "==",
+           "value": "ti"
+          },
+          {
+           "field": "salario_anual",
+           "op": ">=",
+           "value": 45934.2
+          }
+         ]
+        }
+       ]
+      }
      },
      "source_id": "banz-bluecard-2026"
     }
@@ -908,7 +931,12 @@
      "id": "salario",
      "text": "Oferta com salário ≥ 45.630 €/ano (2026; ≥ 55.770 € com mais de 45 anos) ou empresa com convenção coletiva (Tarif)",
      "check": {
-      "manual": true
+      "manual": true,
+      "hint": {
+       "field": "salario_anual",
+       "op": ">=",
+       "value": 45630
+      }
      },
      "source_id": "mig-berufserfahrene"
     }

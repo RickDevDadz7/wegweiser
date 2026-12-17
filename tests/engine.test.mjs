@@ -347,3 +347,18 @@ test('setores: toda área tem um setor do Destatis com fonte; TI acima da média
   for (const id of Object.keys(AREAS)) assert.ok(st.setores[id]?.valor > 2000, `setor de ${id}`);
   assert.ok(st.setores.ti.valor > st.geral && st.setores.hotelaria.valor < st.geral);
 });
+
+test('salário desejado: vira pista na Blue Card, nunca decide sozinho', async () => {
+  const { evaluate, flat } = await import('../js/engine/routes.js');
+  const rs = ler('data/visas/routes.json').routes, off = ler('data/costs/official.json').values;
+  const bc = rs.find(r => r.id === 'bluecard');
+  assert.equal(flat({}).salario_anual, null);
+  assert.equal(flat({ objetivo: { salario_desejado: 4000 } }).salario_anual, 48000);
+  const req = (p) => evaluate(bc, p, off).reqs.find(q => q.id === 'oferta');
+  assert.equal(req({ objetivo: { salario_desejado: 4300 } }).status, 'incerto');
+  assert.ok(req({ objetivo: { salario_desejado: 4300 } }).why.includes('encaminhado'));
+  assert.ok(req({ objetivo: { salario_desejado: 3000 } }).why.includes('pode faltar'));
+  // 4.000 €/mês = 48.000/ano: passa só no limite menor (TI, profissão em falta)
+  assert.ok(req({ objetivo: { salario_desejado: 4000 }, formacao: { area_trabalho: 'ti' } }).why.includes('encaminhado'));
+  assert.ok(!req({ objetivo: { salario_desejado: 4000 }, formacao: { area_trabalho: 'saude' } }).why.includes('encaminhado'));
+});

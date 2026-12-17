@@ -19,6 +19,9 @@ export function flat(p = {}) {
     conjuge_na_alemanha: p.pessoal?.conjuge_na_alemanha ?? null,
     wh_usado: p.pessoal?.wh_usado ?? null,
     experiencia_ti: p.formacao?.experiencia_ti ?? null,
+    // salário bruto que a pessoa espera, por ano (só para dar pista nos requisitos de salário; nunca decide sozinho)
+    area_trabalho: p.formacao?.area_trabalho ?? null,
+    salario_anual: Number.isFinite(+p.objetivo?.salario_desejado) && +p.objetivo.salario_desejado > 0 ? +p.objetivo.salario_desejado * 12 : null,
   };
 }
 

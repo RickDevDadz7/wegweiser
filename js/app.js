@@ -228,6 +228,15 @@ views.plano = () => {
     ${p.costs.cobertura ? `<p class="${p.costs.cobertura.sobra < 0 ? 'warnline' : ''}">A comprovação libera ~${eur(p.costs.cobertura.fundosMes)}/mês; seus custos mensais preenchidos somam ${eur(p.costs.cobertura.mensal)} → ${p.costs.cobertura.sobra >= 0 ? 'sobra' : 'falta'} ${eur(Math.abs(p.costs.cobertura.sobra))}.</p>` : ''}`);
 };
 
+// salário que a pessoa quer x mediana do distrito (só comparação; não mexe na nota)
+function desejoTxt(prof, sal) {
+  const q = +prof?.objetivo?.salario_desejado;
+  if (!(q > 0) || !(sal > 0)) return '';
+  const d = Math.round((q / sal - 1) * 100);
+  const juizo = d >= 10 ? 'acima da mediana daqui: possível, mas é pedir mais do que a metade das pessoas com a sua formação ganha' : d <= -10 ? 'abaixo da mediana daqui: dá para pedir mais' : 'perto da mediana daqui';
+  return `<br><b>Você quer ~${eur(q)}</b>: ${Math.abs(d)}% ${d >= 0 ? 'acima' : 'abaixo'}, ${juizo}.`;
+}
+
 // quanto a área paga perto da média do país (setor parecido, Destatis): contexto, não salário da cidade
 function setorTxt(prof) {
   const ar = areaOf(prof), st = ar && D.setores?.setores?.[ar.id];
@@ -268,7 +277,7 @@ views.plano.after = async () => {
     if (li && sal != null) {
       li.hidden = false;
       $('#salval').textContent = `~${eur(sal)} bruto/mês`;
-      $('#salwhy').innerHTML = `mediana ${esc(t.quem)} no distrito (BBSR/INKAR, dez/2023)${quarto ? ` · menos o quarto (~${eur(quarto)}) sobram ~${eur(sal - quarto)} antes dos impostos` : ''}. Quem está chegando costuma ganhar menos que a mediana.${setorTxt(prof) ? `<br>${setorTxt(prof)}` : ''}`;
+      $('#salwhy').innerHTML = `mediana ${esc(t.quem)} no distrito (BBSR/INKAR, dez/2023)${quarto ? ` · menos o quarto (~${eur(quarto)}) sobram ~${eur(sal - quarto)} antes dos impostos` : ''}. Quem está chegando costuma ganhar menos que a mediana.${desejoTxt(prof, sal)}${setorTxt(prof) ? `<br>${setorTxt(prof)}` : ''}`;
     }
   }
   if (w && !S.cityChosen) { const m = reasons(best); w.innerHTML = `a que mais combina com você entre as 10.943 cidades: ${m.pros.map(esc).join(', ')}${m.cons.length ? ` · contra: ${m.cons.map(esc).join(', ')}` : ''}`; }

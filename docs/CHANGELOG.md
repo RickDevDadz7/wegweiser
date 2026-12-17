@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3 — 2026-12-17
+- feat: **salário desejado** no perfil (bloco D, opcional, € bruto por mês). Fica como comparação e não muda a nota das cidades:
+  - no Plano, mostra quanto o valor está acima ou abaixo da mediana de quem tem a sua formação na cidade escolhida;
+  - nos vistos com salário mínimo (Blaue Karte e profissionais experientes), vira uma pista ("parece encaminhado" / "pode faltar"). O status continua "incerto", porque quem decide é a oferta de emprego. Na Blaue Karte, o limite menor (45.934,20 €/ano) só vale para TI; nas outras áreas a pista usa 50.700 €.
+- test: 37 testes.
+
 ## 0.5.2 — 2026-12-17
 - feat: **quanto a sua área paga no país**: para cada uma das 14 áreas, o salário médio do setor mais parecido (Destatis, abril/2025, tempo integral). Ex.: TI ("Information und Kommunikation") paga em média 6.141 €/mês, 28% acima da média de todos os setores (4.784 €). Aparece no Plano, junto do salário da cidade, e na página de cada cidade. O app avisa que parte da diferença vem de quanta gente com diploma o setor tem, e não transforma isso em salário de TI por cidade.
 - data: salário por profissão e estado (Entgeltatlas da BA) **não entrou**: com a sua permissão, a API foi testada, mas a BA recusa acessos de fora do site dela (403 na chave e no token). O portal de estatística da BA também segue respondendo 429.
