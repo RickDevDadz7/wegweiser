@@ -10,6 +10,14 @@ const NF = [0, 1, 2].map(n => new Intl.NumberFormat('pt-BR', { minimumFractionDi
 const fmt = x => NF[0].format(Math.round(x));
 const dec = (x, n) => NF[n].format(Number(x));
 
+// salário que vale para o perfil: formação técnica/Ausbildung, diploma universitário ou todos
+export function salarioTipo(p) {
+  const n = p?.formacao?.nivel;
+  if (['superior', 'pos'].includes(n)) return { campo: 'salario_acad', quem: 'de quem tem diploma universitário', curto: 'com diploma', faixa: [4300, 6200] };
+  if (['tecnico', 'medio', 'cursando_superior', 'cursando_medio'].includes(n)) return { campo: 'salario_tec', quem: 'de quem tem formação profissional (técnico/Ausbildung)', curto: 'de técnico', faixa: [2600, 3800] };
+  return { campo: 'salario_med', quem: 'de todos os empregos', curto: 'mediano', faixa: [2600, 3800] };
+}
+
 // row = objeto com os campos da base (ver toCity) + detalhe opcional
 export const CRITERIA = {
   custo: {
@@ -46,6 +54,18 @@ export const CRITERIA = {
           short: `${quant} contratações em ${area.l.split(' ')[0].replace(/,$/, '')} (${fmt(j.contr)}/ano)`,
         };
       }
+      if (area?.id === 'ti' && c.ti_pct != null) {
+        // TI sem a contagem da BA: parte dos empregos do distrito em TI e serviços científicos (BBSR/INKAR)
+        const st = clamp((c.ti_pct - 1.5) / 5.5); // 1,5% = zero, 7% = nota cheia
+        const partes = [[0.6, st], [0.2, sd], [0.2, prox]].filter(x => x[1] != null);
+        const tot = partes.reduce((t, x) => t + x[0], 0);
+        const nivelTi = c.ti_pct >= 6 ? 'muito' : c.ti_pct >= 4 ? 'bastante' : c.ti_pct >= 2.5 ? 'pouco' : 'quase nada de';
+        return {
+          s: partes.reduce((t, x) => t + x[0] * x[1], 0) / tot,
+          why: `${area.palpite ? 'TI (palpite pelo que você escreveu; confirme na entrevista)' : 'TI'}: ${dec(c.ti_pct, 1)}% dos empregos do distrito são de TI e serviços científicos (BBSR/INKAR, 2023; 1,5% = zero, 7% = nota cheia; nas cidades de 20 mil+ a metade fica abaixo de 3,3%) vale 60%; ${alq == null ? 'desemprego sem dado' : `desemprego ${dec(alq, 1)}%`} vale 20%; ${c.gc_km == null ? 'sem distância' : c.gc_km === 0 ? 'é cidade grande' : `${c.gc_km} km de cidade grande`} vale 20%`,
+          short: `${nivelTi} emprego em TI (${dec(c.ti_pct, 1)}% dos empregos)`,
+        };
+      }
       if (prox == null && alq == null) return null;
       const s = sd == null ? prox : prox == null ? sd : 0.6 * sd + 0.4 * prox;
       const perto = c.gc_km == null ? '' : c.gc_km === 0 ? 'é cidade grande' : `${c.gc_km} km de ${String(c.gc_nome).split(',')[0]}`;
@@ -53,6 +73,22 @@ export const CRITERIA = {
         s,
         why: `${area ? 'sem dado de contratações na sua área para este distrito; ' : 'sem área de trabalho no perfil (marque no bloco B para contar as vagas da sua área); '}${alq == null ? 'desemprego sem dado' : `desemprego no distrito ${dec(alq, 1)}% (BA, nov/2026; 3% = nota cheia, 12% = zero) vale 60%`}; ${perto || 'sem distância'} (cidade de 100 mil+ perto = mais vagas) vale 40%`,
         short: alq == null ? perto : `desemprego ${nivel} (${dec(alq, 1)}%)${c.gc_km === 0 ? ', cidade grande' : ''}`,
+      };
+    },
+  },
+  salario: {
+    label: 'Salário menos aluguel', weightKey: 'salario',
+    score: (c, p) => {
+      const t = salarioTipo(p), sal = c[t.campo];
+      if (sal == null) return null;
+      const al = c.aluguel_m2 == null ? null : c.aluguel_m2 * 50;
+      const sobra = al == null ? sal : sal - al;
+      const [z, f] = t.faixa; // abaixo de z = zero, acima de f = nota cheia
+      const s = clamp((sobra - z) / (f - z));
+      return {
+        s,
+        why: `salário mediano bruto no distrito ${t.quem}: ${fmt(sal)} €/mês (BBSR/INKAR, dados BA dez/2023)${al == null ? ' (sem aluguel para descontar)' : ` menos aluguel frio de 50 m² (~${fmt(al)} €, Zensus 2022) = sobra ${fmt(sobra)} €`}. ${fmt(z)} € = zero, ${fmt(f)} € = nota cheia. É bruto (antes de impostos) e é a mediana de quem já trabalha lá: no começo costuma ser menos.`,
+        short: `salário ${t.curto} ~${fmt(sal)} € bruto${al == null ? '' : `, sobra ~${fmt(sobra)} € após aluguel`}`,
       };
     },
   },
@@ -106,7 +142,7 @@ export const CRITERIA = {
 };
 
 // a Camada Detalhe preenche campos planejados da base (15 no total): quarto_wg, aluguel_m2, comunidade_brasileira
-export const PLANNED_FIELDS = 15;
+export const PLANNED_FIELDS = 17;
 export function detailCompleteness(c) {
   const base = c.completeness || 0;
   if (!c.detail) return base;
@@ -127,7 +163,9 @@ export function weightsOf(profile) {
   const p = profile?.prioridades || {};
   const w = {};
   for (const [id, cr] of Object.entries(CRITERIA)) {
-    w[id] = cr.weightKey === '_tamanho' ? (['grande', 'media', 'pequena'].includes(profile?.estilo?.tamanho) ? 5 : 0) : +(p[cr.weightKey] ?? 5);
+    w[id] = cr.weightKey === '_tamanho' ? (['grande', 'media', 'pequena'].includes(profile?.estilo?.tamanho) ? 5 : 0)
+      : cr.weightKey === 'salario' && p.salario == null ? Math.max(+(p.custo ?? 5), +(p.emprego ?? 5))
+      : +(p[cr.weightKey] ?? 5);
   }
   return w;
 }

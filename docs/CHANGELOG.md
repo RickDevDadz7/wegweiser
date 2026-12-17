@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1 — 2026-12-17
+- feat: **salário** por distrito em todas as cidades (400 de 401 distritos): salário mediano bruto/mês de tempo integral de todos os empregos, de quem tem formação profissional (técnico/Ausbildung) e de quem tem diploma (BBSR/INKAR com dados da BA, dez/2023, licença dl-de/by-2-0).
+- feat: novo critério do ranking **"Salário menos aluguel"**: o salário que vale para a sua formação, menos o aluguel de 50 m². O peso padrão é o maior entre custo e emprego, para que cidade barata com salário baixo não ganhe só por ser barata. Tem controle próprio no bloco I.
+- feat: **TI em todos os distritos**: para quem trabalha com TI, a nota de trabalho usa a parte dos empregos do distrito em TI e serviços científicos (BBSR/INKAR, 2023). Antes era "dado incompleto". O texto avisa que a conta junta TI com ciências.
+- feat: Plano mostra "Salário lá" e quanto sobra depois do quarto (antes dos impostos); página da cidade e comparação mostram salário e % de TI.
+- data: o download por distrito da BA (contratações por profissão) continua bloqueado pelo portal (429). Os 3 distritos que vieram ficam fora da base até a cobertura passar de 90%, para não deixar o ranking desigual.
+- infra: o servidor do INKAR usa uma raiz nova da GoDaddy que o sistema ainda não tem. O script usa a versão cruzada oficial (assinada pela raiz G2, já confiável), confere a impressão digital e mantém a verificação ligada.
+- test: 35 testes.
+
 ## 0.5.0 — 2026-12-17
 - feat: **Plano direto** — cartão "Resposta direta" no topo: onde morar (a cidade que mais combina com você, entre as 10.943), qual visto, quanto guardar no total, quanto falta, quanto por mês até a data e em quantos meses você chega no ritmo de hoje.
 - feat: o cálculo de custos usa **qualquer cidade**. Sem escolha sua, usa a melhor do ranking. Nas cidades sem pesquisa de WG o quarto é **estimado** pelo aluguel oficial (Zensus 2022), com uma reta calculada na hora com as 10 cidades pesquisadas. A estimativa mostra o erro máximo nessas cidades (~180 €) e pede para conferir. Botão "Calcular meu plano com esta cidade" na página de cada cidade.

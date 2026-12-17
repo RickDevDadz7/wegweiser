@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { simulate, requiredMonthly, scenarios, addMonths, goalBRL, monthsBetween } from '../js/engine/savings.js';
 import { buildCosts } from '../js/engine/costs.js';
-import { rank, scoreCity, toCity, RELIABLE_MIN, detailCompleteness, reasons, CRITERIA } from '../js/engine/ranking.js';
+import { rank, scoreCity, toCity, RELIABLE_MIN, detailCompleteness, reasons, CRITERIA, salarioTipo, weightsOf } from '../js/engine/ranking.js';
 import { evaluate, test as rule, flat, chancenkartePoints } from '../js/engine/routes.js';
 import { timeline } from '../js/engine/timeline.js';
 import { freshness, staleList } from '../js/engine/freshness.js';
@@ -305,4 +305,37 @@ test('WG estimado: reta com as cidades pesquisadas, nunca abaixo do mais barato'
   assert.equal(estimateWg(f, 3), 350); // fora da faixa: piso
   assert.ok(Math.abs(estimateWg(f, 9) - 560) <= 40);
   assert.equal(fitWg(pts.slice(0, 3)), null); // poucas cidades: não estima
+});
+
+test('salário menos aluguel: barato com salário baixo perde para salário alto; tipo de salário pela formação', () => {
+  assert.equal(salarioTipo({ formacao: { nivel: 'tecnico' } }).campo, 'salario_tec');
+  assert.equal(salarioTipo({ formacao: { nivel: 'pos' } }).campo, 'salario_acad');
+  assert.equal(salarioTipo({}).campo, 'salario_med');
+  const p = { formacao: { nivel: 'tecnico' } };
+  const barato = CRITERIA.salario.score({ salario_tec: 3100, aluguel_m2: 6.7 }, p); // sobra 2.765
+  const caro = CRITERIA.salario.score({ salario_tec: 4400, aluguel_m2: 10.8 }, p); // sobra 3.860
+  assert.ok(caro.s > barato.s + 0.5, `${caro.s} x ${barato.s}`);
+  assert.ok(barato.why.includes('bruto'));
+  assert.equal(CRITERIA.salario.score({ aluguel_m2: 7 }, p), null); // sem salário: fica de fora
+  // peso padrão = maior entre custo e emprego
+  assert.equal(weightsOf({ prioridades: { custo: 8, emprego: 3 } }).salario, 8);
+  assert.equal(weightsOf({ prioridades: { custo: 8, salario: 2 } }).salario, 2);
+});
+
+test('TI sem dado da BA: usa a parte de empregos em TI do BBSR', () => {
+  const p = { formacao: { area_trabalho: 'ti' } };
+  const forte = CRITERIA.emprego.score({ ti_pct: 8.8, desemprego: 4, gc_km: 0 }, p);
+  const fraco = CRITERIA.emprego.score({ ti_pct: 2.2, desemprego: 4, gc_km: 30, gc_nome: 'Berlin' }, p);
+  assert.ok(forte.s > fraco.s + 0.4);
+  assert.ok(fraco.short.startsWith('quase nada de emprego em TI') || fraco.short.startsWith('pouco'));
+  assert.ok(forte.why.includes('BBSR'));
+});
+
+test('base: salário e TI em quase todos os municípios, com fonte', () => {
+  const b = ler('data/cities/base.json'), f = b.fields, i = f.indexOf('salario_med'), j = f.indexOf('ti_pct');
+  assert.ok(i > 0 && j > 0);
+  assert.ok(b.rows.filter(r => r[i] != null).length > 10800);
+  assert.equal(b.field_meta.salario_med.source_id, 'inkar-bbsr');
+  const muc = b.rows.find(r => r[0] === '09162000');
+  assert.ok(muc[i] > 4500 && muc[j] > 5);
 });

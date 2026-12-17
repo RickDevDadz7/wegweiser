@@ -49,7 +49,7 @@ Q_UNIS = '''SELECT DISTINCT ?u ?uLabel ?coord WHERE {
 # campos planejados por município (o completeness conta sobre todos eles)
 CAMPOS_PLANEJADOS = ['populacao', 'area', 'coordenadas', 'urbanizacao', 'cidade_grande', 'aeroporto',
                      'universidade', 'aluguel_m2', 'quarto_wg', 'clima', 'desemprego', 'servicos',
-                     'internet', 'transporte', 'comunidade_brasileira']
+                     'internet', 'transporte', 'comunidade_brasileira', 'salario', 'ti_emprego']
 
 
 def baixar(url, destino, params=None, accept=None):
@@ -157,9 +157,22 @@ def main():
     datas['alo'] = date.fromtimestamp(os.path.getmtime(os.path.join(CACHE, 'alo', 'bayern.html'))).isoformat()
     print('desemprego:', len(alo), 'distritos,', alo_mes, '| sem casar:', alo_falta)
     emp = extras.empregos(munis, os.path.join(CACHE, 'bst', 'empregos.json'))
+    if emp and len(emp['kreise']) < 0.9 * len(distritos):
+        print('empregos BA: só', len(emp['kreise']), 'distritos (menos de 90%): fica de fora para não deixar o ranking desigual')
+        emp = None
     if emp:
         datas['bst'] = date.fromtimestamp(os.path.getmtime(os.path.join(CACHE, 'bst', 'empregos.json'))).isoformat()
         print('empregos:', len(emp['kreise']), 'distritos | faltam:', emp['faltam'])
+    ink = {}
+    for g in ('236', '241', '242', '111'):
+        f = os.path.join(CACHE, 'inkar', g + '.json')
+        if os.path.exists(f):
+            ink[g] = json.load(open(f))
+            datas['inkar'] = date.fromtimestamp(os.path.getmtime(f)).isoformat()
+    print('inkar:', {g: (v['ano'], len(v['valores'])) for g, v in ink.items()})
+    def kv(g, k, nd=0):
+        v = ink.get(g, {}).get('valores', {}).get(k)
+        return None if v is None else round(v, nd) if nd else int(round(v))
     print('clima:', sum(1 for v in clima.values() if 't_ano' in v), '| aluguel zensus:', len(alug))
 
     linhas = []
@@ -180,7 +193,8 @@ def main():
         al = alug.get(m['ags'])
         tem.update({'cidade_grande': gc is not None, 'aeroporto': ga is not None, 'universidade': gu is not None,
                     'clima': 't_ano' in cl, 'aluguel_m2': al is not None,
-                    'desemprego': (alo.get(m['kreis']) or (None,))[0] is not None})
+                    'desemprego': (alo.get(m['kreis']) or (None,))[0] is not None,
+                    'salario': kv('236', m['kreis']) is not None, 'ti_emprego': kv('111', m['kreis']) is not None})
         comp = round(100 * sum(tem.values()) / len(CAMPOS_PLANEJADOS))
         linhas.append([m['ags'], m['nome'], m['uf'], m['kreis'], m['pop'], m['area'], m['dens'],
                        m['lat'], m['lon'], m['urb'],
@@ -191,6 +205,7 @@ def main():
                        cl.get('dias_quentes'), cl.get('dias_geada'), cl.get('estacao'), cl.get('km'),
                        al[0] if al else None, al[1] if al else None,
                        (alo.get(m['kreis']) or (None,))[0],
+                       kv('236', m['kreis']), kv('241', m['kreis']), kv('242', m['kreis']), kv('111', m['kreis'], 1),
                        comp])
 
     fonte_gv = {'source_id': 'destatis-gv', 'retrieved_at': datas['gv'], 'confidence': 'high', 'estimated': False}
@@ -203,7 +218,7 @@ def main():
         'fields': ['ags', 'nome', 'uf', 'kreis', 'pop', 'area_km2', 'dens', 'lat', 'lon', 'urb',
                    'gc_nome', 'gc_km', 'aero_iata', 'aero_km', 'uni_km', 'uni_25km',
                    't_ano', 't_jan', 't_jul', 'sol_h', 'chuva_mm', 'dias_quentes', 'dias_geada', 'clima_estacao', 'clima_km',
-                   'aluguel_m2', 'aluguel_n', 'desemprego', 'completeness'],
+                   'aluguel_m2', 'aluguel_n', 'desemprego', 'salario_med', 'salario_tec', 'salario_acad', 'ti_pct', 'completeness'],
         'field_meta': {
             'ags': {**fonte_gv, 'unit': 'Amtlicher Gemeindeschlüssel'},
             'nome': fonte_gv, 'uf': fonte_gv, 'kreis': fonte_gv,
@@ -246,6 +261,18 @@ def main():
                            'notes': f'taxa de desemprego do DISTRITO (Kreis) inteiro, {alo_mes}. Estatística da BA, lida em '
                                     'arbeitslosenzahlen.de (o portal da BA recusou acesso automático); conferida por amostra '
                                     'com relatórios regionais da BA/IHK. Estrangeiros costumam ter taxa bem maior.'},
+            **{k: {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'medium',
+                   'unit': '€ bruto por mês (mediana, tempo integral)',
+                   'notes': f'{q} do DISTRITO (Kreis), dez/{ink.get(g, {}).get("ano")}, no local de trabalho. Dado da '
+                            'BA publicado pelo BBSR (INKAR). O valor do país no INKAR (3.888 €) fica ~2% acima do '
+                            'oficial da BA (3.796 €): use para comparar cidades. Salário de quem chega costuma ser menor.'}
+               for k, g, q in (('salario_med', '236', 'Salário mediano de todos os empregos'),
+                               ('salario_tec', '241', 'Salário mediano de quem tem formação profissional (técnico/Ausbildung)'),
+                               ('salario_acad', '242', 'Salário mediano de quem tem diploma universitário'))},
+            'ti_pct': {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'medium',
+                       'unit': '% dos empregos com carteira',
+                       'notes': f'Parte dos empregos do DISTRITO em profissões de TI e de serviços científicos (BBSR/INKAR, '
+                                f'{ink.get("111", {}).get("ano")}). Junta TI com ciências: é um sinal de vagas de TI, não a contagem exata.'},
             'completeness': {'source_id': 'wegweiser', 'retrieved_at': hoje, 'confidence': 'high', 'unit': '%',
                              'notes': 'campos com dado / campos planejados'},
         },

@@ -79,6 +79,7 @@ export const BLOCKS = [
   { id: 'I', title: 'Prioridades', icon: '⚖️', help: 'De 0 (não importa) a 10 (muito importante). Vira o peso do ranking de cidades.', qs: [
     { p: 'prioridades.custo', l: 'Custo baixo', t: 'range' },
     { p: 'prioridades.emprego', l: 'Facilidade de arrumar emprego', t: 'range' },
+    { p: 'prioridades.salario', l: 'Salário (o que sobra depois do aluguel)', t: 'range', help: 'Sem mexer aqui, vale o mesmo peso que o maior entre custo e emprego: cidade barata com salário baixo não ganha só por ser barata.' },
     { p: 'prioridades.universidade', l: 'Universidades', t: 'range' },
     { p: 'prioridades.moradia', l: 'Facilidade de moradia', t: 'range' },
     { p: 'prioridades.clima', l: 'Clima', t: 'range' },

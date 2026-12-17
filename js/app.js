@@ -5,6 +5,7 @@ import { scenarios, simulate, toDate } from './engine/savings.js';
 import { buildCosts } from './engine/costs.js';
 import { setJobs, areaOf, jobsFor, jobsMeta } from './engine/jobs.js';
 import { fitWg, estimateWg } from './engine/wgestimate.js';
+import { salarioTipo } from './engine/ranking.js';
 import { rank, CRITERIA, RELIABLE_MIN, toCity, scoreCity, detailCompleteness, reasons } from './engine/ranking.js';
 import { recommend, CEFR } from './engine/routes.js';
 import { initTheme, setScene } from './ui/theme.js';
@@ -138,7 +139,7 @@ views.painel.after = async () => {
   if (el) el.innerHTML = `<ol class="clist">${r.items.map(it => cityRow(it)).join('')}</ol>`;
 };
 
-const COMO_CURTO = 'A nota junta 6 coisas com dado oficial: aluguel (Zensus 2022), trabalho (contratações na sua área ou desemprego, BA), clima (média 1991–2020), tamanho, aeroporto e faculdades. Segurança e comunidade brasileira ainda não entram.';
+const COMO_CURTO = 'A nota junta 7 coisas com dado oficial: aluguel (Zensus 2022), salário menos aluguel (BBSR/BA 2023), trabalho na sua área (TI pelo BBSR; ou desemprego, BA), clima (média 1991–2020), tamanho, aeroporto e faculdades. Segurança e comunidade brasileira ainda não entram.';
 function pendencias(p, g, velhos) {
   const itens = [];
   if (!p.costs.completo) itens.push(`${p.costs.faltando.length} custo(s) sem valor — a meta está abaixo do real. <a href="#plano">Completar</a>`);
@@ -235,6 +236,7 @@ function respostaDireta(p, f) {
   const ritmo = r.months == null ? `No ritmo de hoje (${brl(+f.aporte_brl || 0)}/mês) a conta <b>não fecha</b>: aumente o quanto guarda.` : r.months === 0 ? 'Você <b>já tem</b> o valor.' : `No ritmo de hoje (${brl(+f.aporte_brl || 0)}/mês) você chega lá em <b>${r.months} meses</b> (${dt(r.date)}).`;
   return card(`<h2>Resposta direta</h2><ul class="direct">
     <li><span>Onde morar</span><b id="bestcity">${p.cityDefault ? 'calculando…' : esc(p.city.name) + ' (escolha sua)'}</b><small id="bestwhy">${p.cityDefault ? '' : '<button class="linklike" data-act="cidadeAuto">voltar para a cidade que o app sugere</button>'}</small></li>
+    <li id="salrow" hidden><span>Salário lá</span><b id="salval"></b><small id="salwhy"></small></li>
     <li><span>Visto</span><b>${esc(p.route.name)}</b> ${ev ? pill(ev.overall) : ''}<small>${routeWhy()} · <a href="#rotas" data-act="abrirRota" data-id="${p.route.id}">ver o que falta</a></small></li>
     <li><span>Guardar no total</span><b>${brl(hoje)}</b><small>${eur(r.goalEURUsed)} de custos${+f.buffer_pct ? ` + ${nf(+f.buffer_pct)}% de folga` : ''}, câmbio ${nf(r.fxUsed, 2)}${p.costs.completo ? '' : ` · <b>${p.costs.faltando.length} custo(s) sem valor</b>: o total real é maior`}</small></li>
     <li><span>Falta juntar</span><b>${brl(falta)}</b><small>você já tem ${brl(tem)}</small></li>
@@ -245,11 +247,22 @@ function respostaDireta(p, f) {
 
 views.plano.after = async () => {
   const b = await getBase();
-  const best = rank(b, P || await example(), { detail: D.detailByAgs, limit: 1 }).items[0];
+  const prof = P || await example();
+  const best = rank(b, prof, { detail: D.detailByAgs, limit: 1 }).items[0];
   if (!best) return;
   if (!S.cityChosen && S.city !== 'outra' && S.cityAuto !== best.city.ags) { S.cityAuto = best.city.ags; WGFIT = undefined; persist(); render(true); return; }
   const el = $('#bestcity'), w = $('#bestwhy');
   if (el && !S.cityChosen) el.innerHTML = `<a href="#cidade/${best.city.ags}">${esc(best.city.nome.split(',')[0])}</a> · nota ${Math.round(best.final * 100)}`;
+  const ags = S.cityChosen ? S.city : best.city.ags, row = b.rows.find(r => r[0] === ags);
+  if (row) {
+    const c = toCity(b.fields, row), t = salarioTipo(prof), sal = c[t.campo], li = $('#salrow');
+    const quarto = plan().costs.linhas.find(l => l.id === 'aluguel')?.eur;
+    if (li && sal != null) {
+      li.hidden = false;
+      $('#salval').textContent = `~${eur(sal)} bruto/mês`;
+      $('#salwhy').innerHTML = `mediana ${esc(t.quem)} no distrito (BBSR/INKAR, dez/2023)${quarto ? ` · menos o quarto (~${eur(quarto)}) sobram ~${eur(sal - quarto)} antes dos impostos` : ''}. Quem está chegando costuma ganhar menos que a mediana.`;
+    }
+  }
   if (w && !S.cityChosen) { const m = reasons(best); w.innerHTML = `a que mais combina com você entre as 10.943 cidades: ${m.pros.map(esc).join(', ')}${m.cons.length ? ` · contra: ${m.cons.map(esc).join(', ')}` : ''}`; }
 };
 
@@ -266,6 +279,8 @@ views.cidades = () => sign('Cidades', 'As 10.943 cidades da Alemanha, da que mai
     <li><b>Nota de 0 a 100</b> = o quanto a cidade combina com o que <b>você</b> marcou como importante na entrevista (bloco I).</li>
     <li><b>Custo de moradia</b>: aluguel frio médio por m² do Zensus 2022 (dado oficial, de maio/2022). Os preços de hoje são maiores, mas a comparação entre cidades vale.</li>
     <li><b>Mercado de trabalho</b>: se você marcou a <b>área de trabalho</b> (bloco B), conta quantas pessoas foram contratadas nessa área no distrito e na região em 12 meses (Agência Federal de Emprego, BA). Sem área, ou sem esse dado no distrito: desemprego do distrito (nov/2026) e distância até uma cidade de 100 mil+.</li>
+    <li><b>Salário menos aluguel</b>: salário mediano bruto do distrito para a sua formação (técnico/Ausbildung, diploma ou todos), menos o aluguel de 50 m². Cidade barata com salário baixo não ganha só por ser barata. Fonte: BBSR/INKAR com dados da BA (dez/2023).</li>
+    <li><b>TI</b>: se a sua área é TI, conta a parte dos empregos do distrito em TI e serviços científicos (BBSR/INKAR, 2023), em todos os 400 distritos.</li>
     <li><b>Clima</b>: médias de 1991–2020 do serviço de meteorologia (DWD), da estação mais perto. Conta o que você marcou na entrevista (inverno menos frio, sol ou neve).</li>
     <li><b>Também entram</b>: tamanho da cidade, aeroporto grande perto e faculdades perto.</li>
     <li><b>Ainda não entram</b> (sem dado aberto confiável): segurança, vida cultural, comunidade brasileira e facilidade de achar moradia.</li>
@@ -312,6 +327,8 @@ views.cidade.after = async (ags) => {
       ${d?.rent_m2?.value != null ? lin('Aluguel frio médio (oficial)', `${eur(d.rent_m2.value, 2)}/m² · ~${eur(d.rent_m2.value * 50)} por 50 m²`, d.rent_m2)
         : lin('Aluguel frio médio', c.aluguel_m2 == null ? '<span class="badge warn">dado incompleto</span>' : `${eur(c.aluguel_m2, 2)}/m² · ~${eur(c.aluguel_m2 * 50)} por 50 m²`, fm.aluguel_m2)}
       ${(() => { const ar = areaOf(P), j = ar && jobsFor(c.kreis, ar.id), jm = jobsMeta(); return ar ? lin(`Contratações em ${esc(ar.l)}`, j?.contr == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(j.contr)} em 12 meses no distrito${j.reg != null ? ` · ${nf(j.reg)} na região (30 km)` : ''}${j.parte != null ? ` · ${nf(j.parte * 100, 1)}% dos empregos (Alemanha: ${nf((j.parteNac || 0) * 100, 1)}%)` : ''}`, jm ? { source_id: jm.source_id, retrieved_at: jm.retrieved_at, confidence: 'high' } : null) : ''; })()}
+      ${lin('Salário mediano no distrito (bruto/mês)', c.salario_med == null ? '<span class="badge warn">dado incompleto</span>' : `${eur(c.salario_med)} todos · ${c.salario_tec == null ? '—' : eur(c.salario_tec)} com formação técnica · ${c.salario_acad == null ? '—' : eur(c.salario_acad)} com diploma`, fm.salario_med)}
+      ${lin('Empregos em TI e ciências', c.ti_pct == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.ti_pct, 1)}% dos empregos do distrito`, fm.ti_pct)}
       ${lin('Desemprego no distrito', c.desemprego == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.desemprego, 1)}% (média do estado: ${nf(b.desemprego_uf?.valores?.[c.uf], 1)}%)`, fm.desemprego)}</ul>
       <p class="small muted">O aluguel do Zensus é a média dos contratos que já existiam em 2022; um contrato novo hoje costuma sair bem mais caro. Use para comparar cidades.</p>`) +
     card(`<h2>Clima</h2>${c.t_ano == null ? '<p><span class="badge warn">dado incompleto</span> sem estação do DWD a até 40 km.</p>' : `<ul class="kv">
@@ -338,6 +355,8 @@ views.comparar.after = async () => {
     ${lin('Nota', x => `<b>${Math.round(x.s.final * 100)}</b>`)}${lin('Estado', x => esc(b.estados[x.c.uf]))}${lin('População', x => nf(x.c.pop))}
     ${lin('Aluguel frio (Zensus 2022)', x => (x.c.aluguel_m2 == null ? '<span class="badge warn">sem dado</span>' : eur(x.c.aluguel_m2, 2) + '/m²'))}
     ${lin('Quarto em WG', x => (x.c.detail?.wg_room?.value ? val(x.c.detail.wg_room, v => eur(v)) : '<span class="badge warn">não pesquisado</span>'))}
+    ${lin('Salário mediano (bruto)', x => (x.c.salario_med == null ? '—' : `${eur(x.c.salario_med)}<br><small>técnico ${x.c.salario_tec == null ? '—' : eur(x.c.salario_tec)}</small>`))}
+    ${lin('Empregos em TI', x => (x.c.ti_pct == null ? '—' : nf(x.c.ti_pct, 1) + '%'))}
     ${lin('Desemprego (distrito)', x => (x.c.desemprego == null ? '—' : nf(x.c.desemprego, 1) + '%'))}
     ${lin('Janeiro / julho', x => (x.c.t_jan == null ? '—' : `${nf(x.c.t_jan, 1)} / ${nf(x.c.t_jul, 1)} °C`))}${lin('Sol por ano', x => (x.c.sol_h == null ? '—' : nf(x.c.sol_h) + ' h'))}
     ${lin('Cidade grande', x => (x.c.gc_km === 0 ? 'é a própria' : `${esc(x.c.gc_nome)} ${x.c.gc_km} km`))}${lin('Aeroporto', x => `${esc(x.c.aero_iata)} ${x.c.aero_km} km`)}

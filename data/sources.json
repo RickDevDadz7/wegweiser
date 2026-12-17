@@ -366,6 +366,12 @@
       "url": "https://statistik.arbeitsagentur.de/SiteGlobals/Forms/Suche/Einzelheftsuche/Einzelheftsuche_Formular.html?nn=25550&topic_f=beschaeftigung-reg-bst-reg",
       "type": "oficial (dados abertos)",
       "license": "a BA permite uso livre dos dados com citação (\"Statistik der Bundesagentur für Arbeit\")"
+    },
+    "inkar-bbsr": {
+      "name": "BBSR — INKAR (Indikatoren und Karten zur Raum- und Stadtentwicklung), Ausgabe 07/2025: salário mediano e empregos em TI por distrito (dados da BA)",
+      "url": "https://www.inkar.de/",
+      "type": "oficial (dados abertos)",
+      "license": "Datenlizenz Deutschland – Namensnennung 2.0 (dl-de/by-2-0). Quellvermerk: BBSR Bonn 2025, link www.bbsr.bund.de. Valores arredondados pelo Wegweiser."
     }
   }
 }
