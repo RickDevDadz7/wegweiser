@@ -401,3 +401,12 @@ test('Chancenkarte: 12 critérios da lei, mínimo 6', () => {
   const f2 = flat({ pessoal: { idade: 30 }, idiomas: { alemao: 'B1' }, formacao: { area_trabalho: 'ti', experiencia_anos: 3 } });
   assert.equal(chancenkartePoints(ck, f2).total, 7);
 });
+
+test('rank: salScale reduz só a nota de salário (teste de sensibilidade)', async () => {
+  const { rank, setTaxes } = await import('../js/engine/ranking.js');
+  setTaxes(ler('data/work/impostos.json').values);
+  const b = ler('data/cities/base.json'), p = { formacao: { nivel: 'tecnico' }, prioridades: { salario: 10 } };
+  const a = rank(b, p, { limit: 1 }).items[0], c = rank(b, p, { limit: 1, salScale: 0.8 }).items[0];
+  assert.ok(c.final < a.final);
+  setTaxes(null);
+});

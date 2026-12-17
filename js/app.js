@@ -137,7 +137,7 @@ views.painel.after = async () => {
   const b = await getBase();
   const r = rank(b, P, { detail: D.detailByAgs, limit: 3, wgFit: wgFit() });
   const el = $('#topcities');
-  if (el) el.innerHTML = `<ol class="clist">${r.items.map(it => cityRow(it)).join('')}</ol>`;
+  if (el) el.innerHTML = `<ol class="clist">${r.items.map(it => cityRow(it)).join('')}</ol>${r.items.length > 1 && r.items[0].final - r.items[r.items.length - 1].final <= 0.03 ? '<p class="small muted">As notas estão muito próximas: não é uma vencedora clara. Veja os detalhes de cada uma e compare vagas e quartos reais.</p>' : ''}`;
 };
 
 const COMO_CURTO = 'A nota junta 9 coisas com dado oficial: aluguel de contrato novo (BBSR 2024), salário menos aluguel (BBSR/BA 2023), transporte e serviços perto, ambiente internacional, trabalho na sua área (TI pelo BBSR; ou desemprego, BA), clima (média 1991–2020), tamanho, aeroporto e faculdades. Segurança e comunidade brasileira ainda não entram.';
@@ -266,7 +266,7 @@ function respostaDireta(p, f) {
 views.plano.after = async () => {
   const b = await getBase();
   const prof = P || await example();
-  const best = rank(b, prof, { detail: D.detailByAgs, limit: 1, wgFit: wgFit() }).items[0];
+  const top = rank(b, prof, { detail: D.detailByAgs, limit: 10, wgFit: wgFit() }).items, best = top[0];
   if (!best) return;
   if (!S.cityChosen && S.city !== 'outra' && S.cityAuto !== best.city.ags) { S.cityAuto = best.city.ags; WGFIT = undefined; persist(); render(true); return; }
   const el = $('#bestcity'), w = $('#bestwhy');
@@ -282,7 +282,14 @@ views.plano.after = async () => {
       $('#salwhy').innerHTML = `${eur(sal)} bruto: mediana ${esc(t.quem)} no distrito (BBSR/INKAR, dez/2023)${lq ? `. Líquido estimado: −${eur(lq.social)} de previdência, saúde e desemprego, −${eur(lq.imposto)} de imposto (2026, solteiro, classe I, sem igreja; ${src('estg-32a')})` : ''}${quarto ? ` · menos o quarto (~${eur(quarto)}) sobram ~${eur((lq ? lq.liquido : sal) - quarto)}${lq ? '' : ' antes dos impostos'}` : ''}. Quem está chegando costuma ganhar menos que a mediana.${desejoTxt(prof, sal)}${setorTxt(prof) ? `<br>${setorTxt(prof)}` : ''}`;
     }
   }
-  if (w && !S.cityChosen) { const m = reasons(best); w.innerHTML = `a que mais combina com você entre as 10.943 cidades: ${m.pros.map(esc).join(', ')}${m.cons.length ? ` · contra: ${m.cons.map(esc).join(', ')}` : ''}`; }
+  if (w && !S.cityChosen) {
+    const m = reasons(best), perto = top.filter(x => best.final - x.final <= 0.03);
+    // teste: quem continua no topo se o salário de quem chega for 20% menor que a mediana (não é dado, é um "e se")
+    const duro = new Set(rank(b, prof, { detail: D.detailByAgs, limit: 10, wgFit: wgFit(), salScale: 0.8 }).items.map(x => x.city.ags));
+    const firmes = perto.filter(x => duro.has(x.city.ags)).map(x => x.city.nome.split(',')[0]);
+    w.innerHTML = `a que mais combina com você entre as 10.943 cidades: ${m.pros.map(esc).join(', ')}${m.cons.length ? ` · contra: ${m.cons.map(esc).join(', ')}` : ''}.`
+      + (perto.length > 1 ? `<br><b>Não é uma vencedora clara:</b> ${perto.length} cidades ficam a até 3 pontos da primeira (${perto.slice(0, 4).map(x => esc(x.city.nome.split(',')[0])).join(', ')}${perto.length > 4 ? ` e mais ${perto.length - 4}` : ''}). Use como lista curta e compare as vagas e os quartos que você achar de verdade. ${firmes.length === perto.length ? 'Mesmo se o salário de quem chega for 20% menor que a mediana, todas continuam no topo.' : firmes.length ? `Se o salário de quem chega for 20% menor que a mediana, continuam no topo: ${firmes.slice(0, 4).map(esc).join(', ')}${firmes.length > 4 ? ` e mais ${firmes.length - 4}` : ''}.` : 'Se o salário de quem chega for 20% menor que a mediana, o topo muda.'} <a href="#cidades">Ver a lista</a>` : '');
+  }
 };
 
 // ----- cidades (ranking de todos os municípios)

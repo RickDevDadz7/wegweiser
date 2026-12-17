@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 — 2026-12-17
+- feat: o Plano e o Painel avisam quando o topo é um **empate** (cidades a até 3 pontos da primeira) e dizem quais continuam no topo se o salário de quem chega for 20% menor que a mediana. É um teste de "e se", não um dado.
+- test: 41 testes.
+
 ## 0.6.0 — 2026-12-17
 - fix: **atualização em silêncio**. A versão nova entra sozinha quando o app vai para o fundo, sem cartão nem aviso. O cartão só aparece quando é preciso instalar o APK de novo. No site, a página recarrega sem mostrar mensagem.
 - feat: **aluguel de contrato novo** em todas as cidades: anúncios do distrito (BBSR/INKAR, 2024), ajustados pelo município com o Zensus 2022. Em Berlim, por exemplo, é ~17 €/m² contra 7,82 €/m² dos contratos antigos. O custo de moradia e o "salário menos aluguel" passam a usar esse valor.

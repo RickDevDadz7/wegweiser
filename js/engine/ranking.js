@@ -238,7 +238,7 @@ export function scoreCity(c, profile, weights = weightsOf(profile)) {
   return { raw, factor, final: raw * factor, coverage: pedidos ? pesos / pedidos : 0, completeness, parts };
 }
 
-export function rank(base, profile, { detail = {}, onlyReliable = true, state = '', size = '', query = '', limit = 50, wgFit = null } = {}) {
+export function rank(base, profile, { detail = {}, onlyReliable = true, state = '', size = '', query = '', limit = 50, wgFit = null, salScale = 1 } = {}) {
   const weights = weightsOf(profile);
   const q = query.trim().toLowerCase();
   const out = [];
@@ -250,6 +250,7 @@ export function rank(base, profile, { detail = {}, onlyReliable = true, state = 
     if (size === 'media' && !(c.pop >= 20000 && c.pop < 100000)) continue;
     if (size === 'pequena' && !(c.pop < 20000)) continue;
     if (q && !c.nome.toLowerCase().includes(q)) continue;
+    if (salScale !== 1) for (const k of ['salario_med', 'salario_tec', 'salario_acad']) if (c[k] != null) c[k] = Math.round(c[k] * salScale); // teste de sensibilidade, não é dado
     c.detail = detail[c.ags] || null;
     if (wgFit && !c.detail?.wg_room?.value) c.wg_est = estimateWg(wgFit, c.aluguel_novo);
     out.push({ city: c, ...scoreCity(c, profile, weights) });
