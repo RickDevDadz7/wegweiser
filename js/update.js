@@ -32,6 +32,11 @@ export async function updStart() {
   } catch (e) { }
 }
 
+// versão nova já baixada: troca quando o app vai para o fundo (ninguém vê a tela recarregar)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && UPD.ready && OTA()) OTA().set({ id: UPD.ready }).catch(() => { });
+});
+
 export async function updCheck(force = false) {
   if (!NATIVE || !await mine()) return;
   let c = saved();

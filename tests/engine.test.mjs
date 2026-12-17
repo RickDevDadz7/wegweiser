@@ -362,3 +362,42 @@ test('salário desejado: vira pista na Blue Card, nunca decide sozinho', async (
   assert.ok(req({ objetivo: { salario_desejado: 4000 }, formacao: { area_trabalho: 'ti' } }).why.includes('encaminhado'));
   assert.ok(!req({ objetivo: { salario_desejado: 4000 }, formacao: { area_trabalho: 'saude' } }).why.includes('encaminhado'));
 });
+
+test('salário líquido 2026: conta do § 32a e contribuições com fonte', async () => {
+  const { impostoRenda, liquido } = await import('../js/engine/netto.js');
+  const T = ler('data/work/impostos.json').values;
+  assert.equal(impostoRenda(12348, T), 0);
+  assert.equal(impostoRenda(12349 + 9999, T) > 0, true);
+  assert.equal(impostoRenda(100000, T), Math.floor(0.42 * 100000 - 11135.63));
+  const r = liquido(3000, T);
+  assert.ok(r.liquido > 1900 && r.liquido < 2200, `líquido ${r.liquido}`);
+  assert.ok(liquido(3000, T, { semFilhos23: false }).liquido > r.liquido); // sem o acréscimo do seguro de cuidados
+  for (const v of Object.values(T)) assert.ok(v.source_id && v.retrieved_at);
+});
+
+test('ranking 0.6: aluguel novo, orçamento, transporte, líquido', async () => {
+  const { setTaxes, moradiaMes } = await import('../js/engine/ranking.js');
+  const c = { aluguel_novo: 17, aluguel_m2: 7.8, wg_est: 640, onibus_pct: 100, mercado_pct: 98, medico_pct: 97, ice_min: 9, salario_tec: 3600, estrang_pct: 21.9 };
+  assert.equal(moradiaMes(c, { moradia: { tipo: 'wg' } }).eur, 640);
+  assert.equal(moradiaMes(c, { moradia: { tipo: 'ape' } }).eur, 680);
+  const caro = CRITERIA.custo.score(c, {}).s;
+  assert.ok(caro < 0.3, 'Berlim com aluguel novo de 17 € deve ser caro');
+  assert.ok(CRITERIA.custo.score(c, { moradia: { tipo: 'wg', orcamento_eur: 400 } }).s < caro); // passa do orçamento
+  const t = CRITERIA.transporte.score(c, {});
+  assert.ok(t.s > 0.8 && t.short.startsWith('dá para viver sem carro'));
+  assert.equal(weightsOf({ estilo: { transporte: 'carro' } }).transporte, 2);
+  assert.ok(CRITERIA.internacional.score(c).s > 0.9);
+  setTaxes(ler('data/work/impostos.json').values);
+  const s = CRITERIA.salario.score(c, { formacao: { nivel: 'tecnico' } });
+  assert.ok(s.why.includes('líquido') && s.short.includes('líquido'));
+  setTaxes(null);
+});
+
+test('Chancenkarte: 12 critérios da lei, mínimo 6', () => {
+  const ck = ler('data/visas/routes.json').routes.find(r => r.id === 'chancenkarte');
+  assert.equal(ck.points.items.length, 12);
+  const f = flat({ pessoal: { idade: 30 }, idiomas: { alemao: 'B1', ingles: 'B2' }, formacao: { area_trabalho: 'ti', experiencia_anos: 0 } });
+  assert.equal(chancenkartePoints(ck, f).total, 5); // 2 idade + 2 alemão B1 + 1 profissão em falta
+  const f2 = flat({ pessoal: { idade: 30 }, idiomas: { alemao: 'B1' }, formacao: { area_trabalho: 'ti', experiencia_anos: 3 } });
+  assert.equal(chancenkartePoints(ck, f2).total, 7);
+});

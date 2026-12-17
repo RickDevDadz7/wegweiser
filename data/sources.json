@@ -368,7 +368,7 @@
       "license": "a BA permite uso livre dos dados com citação (\"Statistik der Bundesagentur für Arbeit\")"
     },
     "inkar-bbsr": {
-      "name": "BBSR — INKAR (Indikatoren und Karten zur Raum- und Stadtentwicklung), Ausgabe 07/2025: salário mediano e empregos em TI por distrito (dados da BA)",
+      "name": "BBSR — INKAR (Indikatoren und Karten zur Raum- und Stadtentwicklung), Ausgabe 07/2025: indicadores oficiais por distrito e município",
       "url": "https://www.inkar.de/",
       "type": "oficial (dados abertos)",
       "license": "Datenlizenz Deutschland – Namensnennung 2.0 (dl-de/by-2-0). Quellvermerk: BBSR Bonn 2025, link www.bbsr.bund.de. Valores arredondados pelo Wegweiser."
@@ -378,6 +378,51 @@
       "url": "https://www.destatis.de/DE/Themen/Arbeit/Verdienste/Verdienste-Branche-Berufe/Tabellen/bruttomonats-verdienste-stichmonat.html",
       "type": "oficial",
       "license": "Datenlizenz Deutschland – Namensnennung 2.0 (Quelle: Statistisches Bundesamt (Destatis), 2025)"
+    },
+    "estg-32a": {
+      "name": "Einkommensteuergesetz § 32a — Einkommensteuertarif (a partir de 2026)",
+      "url": "https://www.gesetze-im-internet.de/estg/__32a.html",
+      "type": "oficial"
+    },
+    "estg-9a": {
+      "name": "Einkommensteuergesetz § 9a — Arbeitnehmer-Pauschbetrag",
+      "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+      "type": "oficial"
+    },
+    "estg-10c": {
+      "name": "Einkommensteuergesetz § 10c — Sonderausgaben-Pauschbetrag",
+      "url": "https://www.gesetze-im-internet.de/estg/__10c.html",
+      "type": "oficial"
+    },
+    "solzg-3": {
+      "name": "Solidaritätszuschlaggesetz § 3 — Freigrenze",
+      "url": "https://www.gesetze-im-internet.de/solzg_1995/__3.html",
+      "type": "oficial"
+    },
+    "drv-rechengroessen-2026": {
+      "name": "Deutsche Rentenversicherung (Knappschaft-Bahn-See) — Sozialversicherungsrechengrößen 2026",
+      "url": "https://www.deutsche-rentenversicherung.de/KnappschaftBahnSee/DE/Aktuelles/Meldungen/2026/2026_01_02_Sozialversicherungsrechengroessen2026.html",
+      "type": "oficial"
+    },
+    "tk-rechengroessen-2026": {
+      "name": "Techniker Krankenkasse — Sozialversicherungs-Rechengrößen 2026",
+      "url": "https://www.tk.de/firmenkunden/versicherung/beitraege-faq-und-mehr/zahlen-und-grenzwerte/sozialversicherungs-rechengroessen-2026-2203234",
+      "type": "oficial"
+    },
+    "bmg-zusatzbeitrag-2026": {
+      "name": "Bundesanzeiger BAnz AT 10.11.2025 B7 — durchschnittlicher Zusatzbeitragssatz 2026 (BMG)",
+      "url": "https://www.bundesanzeiger.de/pub/publication/oUJYVk8GYRXybnb9Y4h/content/oUJYVk8GYRXybnb9Y4h/BAnz%20AT%2010.11.2025%20B7.pdf",
+      "type": "oficial"
+    },
+    "bmg-pflege-2026": {
+      "name": "Bundesgesundheitsministerium — Finanzierung der Pflegeversicherung / Kinderlosenzuschlag",
+      "url": "https://www.bundesgesundheitsministerium.de/service/begriffe-von-a-z/k/kinderlosenzuschlag.html",
+      "type": "oficial"
+    },
+    "aufenthg-20b-anlage": {
+      "name": "Aufenthaltsgesetz § 20b e Anexo — pontos da Chancenkarte",
+      "url": "https://www.gesetze-im-internet.de/aufenthg_2004/anlage.html",
+      "type": "oficial"
     }
   }
 }

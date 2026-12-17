@@ -4,7 +4,7 @@ const KEY = 'ww:profile', STATE = 'ww:state';
 export function emptyProfile() {
   return {
     version: 1,
-    pessoal: { idade: null, nacionalidades: ['BR'], cidadania_ue: false, estado_civil: '', dependentes: 0, parceiro_elegivel: false, saude: '', animais: { tem: false, descricao: '' } },
+    pessoal: { idade: null, nacionalidades: ['BR'], cidadania_ue: false, estado_civil: '', dependentes: 0, parceiro_elegivel: false, estadia_de_6m: false, saude: '', animais: { tem: false, descricao: '' } },
     formacao: { nivel: '', curso: '', conclusao: '', reconhecido: 'nao_sei', experiencia_anos: null, area_trabalho: null, area: '', portfolio: '' },
     idiomas: { alemao: 'nenhum', alemao_meta: 'B1', ingles: '', certificados: '' },
     objetivo: { rota: 'decidindo', chegada: '', aceita: '', salario_desejado: null },
@@ -12,7 +12,7 @@ export function emptyProfile() {
     estilo: { tamanho: 'tanto_faz', clima_pref: null, clima: '', natureza: null, noite: null, cultura: null, comunidade_br: null, transporte: '', remoto: null },
     moradia: { tipo: 'wg', mobiliado: null, orcamento_eur: null },
     documentos: { passaporte_validade: '', certidoes: false, antecedentes: false, apostila: false, traducao: false, cnh: false },
-    prioridades: { custo: 5, emprego: 5, salario: null, universidade: 5, moradia: 5, clima: 5, comunidade: 5, seguranca: 5, cultura: 5, pet: 0, aeroporto: 5 },
+    prioridades: { custo: 5, emprego: 5, salario: null, transporte: null, internacional: null, universidade: 5, moradia: 5, clima: 5, comunidade: 5, seguranca: 5, cultura: 5, pet: 0, aeroporto: 5 },
     projeto: { horas_dia: null, primeiro: '' },
     naosei: [], // números e datas respondidos com "Não sei"
   };

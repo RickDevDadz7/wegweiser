@@ -48,7 +48,7 @@ Q_UNIS = '''SELECT DISTINCT ?u ?uLabel ?coord WHERE {
 
 # campos planejados por município (o completeness conta sobre todos eles)
 CAMPOS_PLANEJADOS = ['populacao', 'area', 'coordenadas', 'urbanizacao', 'cidade_grande', 'aeroporto',
-                     'universidade', 'aluguel_m2', 'quarto_wg', 'clima', 'desemprego', 'servicos',
+                     'universidade', 'aluguel_m2', 'quarto_wg', 'clima', 'desemprego', 'servicos', 'aluguel_novo', 'transporte', 'estrangeiros',
                      'internet', 'transporte', 'comunidade_brasileira', 'salario', 'ti_emprego']
 
 
@@ -164,7 +164,7 @@ def main():
         datas['bst'] = date.fromtimestamp(os.path.getmtime(os.path.join(CACHE, 'bst', 'empregos.json'))).isoformat()
         print('empregos:', len(emp['kreise']), 'distritos | faltam:', emp['faltam'])
     ink = {}
-    for g in ('236', '241', '242', '111'):
+    for g in ('236', '241', '242', '111', '58', '143', '356_GEM', '357_GEM', '368_GEM', '360_GEM', '362_GEM', '553_GEM'):
         f = os.path.join(CACHE, 'inkar', g + '.json')
         if os.path.exists(f):
             ink[g] = json.load(open(f))
@@ -173,6 +173,21 @@ def main():
     def kv(g, k, nd=0):
         v = ink.get(g, {}).get('valores', {}).get(k)
         return None if v is None else round(v, nd) if nd else int(round(v))
+    def gv(g, ags, nd=0):  # indicador por município (GEM)
+        v = ink.get(g + '_GEM', {}).get('valores', {}).get(ags)
+        return None if v is None else round(v, nd) if nd else int(round(v))
+    # aluguel de contrato novo: anúncio do distrito (INKAR) x diferença do município dentro do distrito (Zensus)
+    zk = {}
+    for m in munis:
+        a = alug.get(m['ags'])
+        if a and a[1]: zk.setdefault(m['kreis'], [0, 0]); zk[m['kreis']][0] += a[0] * a[1]; zk[m['kreis']][1] += a[1]
+    def novo(m):
+        k = ink.get('58', {}).get('valores', {}).get(m['kreis'])
+        if k is None: return None
+        a, z = alug.get(m['ags']), zk.get(m['kreis'])
+        if not a or not z or not z[1]: return round(k, 1)
+        r = a[0] / (z[0] / z[1])
+        return round(k * max(0.75, min(1.3, r)), 1)  # limita: o anúncio do distrito pesa mais que o detalhe
     print('clima:', sum(1 for v in clima.values() if 't_ano' in v), '| aluguel zensus:', len(alug))
 
     linhas = []
@@ -194,7 +209,9 @@ def main():
         tem.update({'cidade_grande': gc is not None, 'aeroporto': ga is not None, 'universidade': gu is not None,
                     'clima': 't_ano' in cl, 'aluguel_m2': al is not None,
                     'desemprego': (alo.get(m['kreis']) or (None,))[0] is not None,
-                    'salario': kv('236', m['kreis']) is not None, 'ti_emprego': kv('111', m['kreis']) is not None})
+                    'salario': kv('236', m['kreis']) is not None, 'ti_emprego': kv('111', m['kreis']) is not None,
+                    'aluguel_novo': kv('58', m['kreis']) is not None, 'transporte': gv('368', m['ags']) is not None,
+                    'estrangeiros': kv('143', m['kreis']) is not None})
         comp = round(100 * sum(tem.values()) / len(CAMPOS_PLANEJADOS))
         linhas.append([m['ags'], m['nome'], m['uf'], m['kreis'], m['pop'], m['area'], m['dens'],
                        m['lat'], m['lon'], m['urb'],
@@ -206,6 +223,8 @@ def main():
                        al[0] if al else None, al[1] if al else None,
                        (alo.get(m['kreis']) or (None,))[0],
                        kv('236', m['kreis']), kv('241', m['kreis']), kv('242', m['kreis']), kv('111', m['kreis'], 1),
+                       novo(m), kv('58', m['kreis']), kv('143', m['kreis'], 1),
+                       gv('356', m['ags']), gv('357', m['ags']), gv('368', m['ags']), gv('360', m['ags']), gv('362', m['ags']), gv('553', m['ags']),
                        comp])
 
     fonte_gv = {'source_id': 'destatis-gv', 'retrieved_at': datas['gv'], 'confidence': 'high', 'estimated': False}
@@ -218,7 +237,9 @@ def main():
         'fields': ['ags', 'nome', 'uf', 'kreis', 'pop', 'area_km2', 'dens', 'lat', 'lon', 'urb',
                    'gc_nome', 'gc_km', 'aero_iata', 'aero_km', 'uni_km', 'uni_25km',
                    't_ano', 't_jan', 't_jul', 'sol_h', 'chuva_mm', 'dias_quentes', 'dias_geada', 'clima_estacao', 'clima_km',
-                   'aluguel_m2', 'aluguel_n', 'desemprego', 'salario_med', 'salario_tec', 'salario_acad', 'ti_pct', 'completeness'],
+                   'aluguel_m2', 'aluguel_n', 'desemprego', 'salario_med', 'salario_tec', 'salario_acad', 'ti_pct',
+                   'aluguel_novo', 'aluguel_novo_kreis', 'estrang_pct', 'ice_min', 'polo_min', 'onibus_pct', 'mercado_pct', 'medico_pct', 'internet_pct',
+                   'completeness'],
         'field_meta': {
             'ags': {**fonte_gv, 'unit': 'Amtlicher Gemeindeschlüssel'},
             'nome': fonte_gv, 'uf': fonte_gv, 'kreis': fonte_gv,
@@ -273,6 +294,25 @@ def main():
                        'unit': '% dos empregos com carteira',
                        'notes': f'Parte dos empregos do DISTRITO em profissões de TI e de serviços científicos (BBSR/INKAR, '
                                 f'{ink.get("111", {}).get("ano")}). Junta TI com ciências: é um sinal de vagas de TI, não a contagem exata.'},
+            'aluguel_novo': {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'medium', 'estimated': True,
+                             'unit': '€/m² (aluguel frio de contrato novo)',
+                             'notes': f'Estimado: aluguel de ANÚNCIO do distrito (BBSR/INKAR, {ink.get("58", {}).get("ano")}, apartamentos '
+                                      'anunciados para alugar de novo) ajustado pela diferença do município dentro do distrito no Zensus '
+                                      '2022 (no máximo -25% / +30%). É o mais perto do que você vai pagar ao alugar agora.'},
+            'aluguel_novo_kreis': {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'medium',
+                                   'unit': '€/m² (média do distrito, arredondada no INKAR)',
+                                   'notes': 'Wiedervermietungsmieten inserierter Wohnungen (Angebotsmieten), BBSR-Wohnungsmarktbeobachtung, via INKAR. '
+                                            'O INKAR publica em euros inteiros.'},
+            'estrang_pct': {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'high', 'unit': '% da população',
+                            'notes': f'Estrangeiros no DISTRITO ({ink.get("143", {}).get("ano")}). Sinal de ambiente internacional; não conta brasileiros.'},
+            **{k: {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'medium', 'estimated': True, 'unit': u,
+                   'notes': f'{q} (BBSR/INKAR, por município, {ink.get(g + "_GEM", {}).get("ano")}).'}
+               for k, g, u, q in (('ice_min', '356', 'minutos de carro', 'Tempo médio de carro até a estação de trem rápido (IC/ICE) mais próxima'),
+                                  ('polo_min', '357', 'minutos de carro', 'Tempo médio de carro até a cidade-polo (Oberzentrum) mais próxima'),
+                                  ('onibus_pct', '368', '% dos moradores', 'Moradores a até 1 km de um ponto de ônibus/trem com 20+ partidas por dia'),
+                                  ('mercado_pct', '360', '% dos moradores', 'Moradores a até 1 km de supermercado ou discount'),
+                                  ('medico_pct', '362', '% dos moradores', 'Moradores a até 1 km de um clínico geral (Hausarzt)'),
+                                  ('internet_pct', '553', '% das casas', 'Casas com internet fixa de 100 Mbit/s ou mais'))},
             'completeness': {'source_id': 'wegweiser', 'retrieved_at': hoje, 'confidence': 'high', 'unit': '%',
                              'notes': 'campos com dado / campos planejados'},
         },

@@ -5,7 +5,8 @@ import { scenarios, simulate, toDate } from './engine/savings.js';
 import { buildCosts } from './engine/costs.js';
 import { setJobs, areaOf, jobsFor, jobsMeta } from './engine/jobs.js';
 import { fitWg, estimateWg } from './engine/wgestimate.js';
-import { salarioTipo } from './engine/ranking.js';
+import { salarioTipo, setTaxes, semFilhos23 } from './engine/ranking.js';
+import { liquido } from './engine/netto.js';
 import { rank, CRITERIA, RELIABLE_MIN, toCity, scoreCity, detailCompleteness, reasons } from './engine/ranking.js';
 import { recommend, CEFR } from './engine/routes.js';
 import { initTheme, setScene } from './ui/theme.js';
@@ -63,7 +64,7 @@ const routeWhy = () => (S.route ? 'escolha sua' : ROTA_PERFIL() ? 'a que você m
 let WGFIT;
 function wgFit() {
   if (WGFIT !== undefined || !BASE) return WGFIT || null;
-  const i = BASE.fields.indexOf('aluguel_m2');
+  const i = BASE.fields.indexOf('aluguel_novo');
   WGFIT = fitWg(D.detail.map(c => ({ m2: BASE.rows.find(r => r[0] === c.ags)?.[i], wg: c.wg_room?.value })));
   return WGFIT;
 }
@@ -74,9 +75,9 @@ function cityFor(ags) {
   if (D.detailByAgs[ags]) return D.detailByAgs[ags];
   const row = BASE?.rows.find(r => r[0] === ags);
   if (!row) return null;
-  const c = toCity(BASE.fields, row), f = wgFit(), v = estimateWg(f, c.aluguel_m2);
-  return { ags, name: c.nome.split(',')[0], rent_m2: null, wg_room: v == null ? null : { value: v, source_id: 'zensus2022-miete', estimated: true,
-    notes: `Estimativa: o aluguel oficial desta cidade (${nf(c.aluguel_m2, 2)} €/m², Zensus 2022) comparado com as ${f.n} cidades que têm preço de WG pesquisado. Nessas cidades a estimativa errou até ${eur(Math.round(f.erroMax / 10) * 10)}: confira em anúncios (WG-Gesucht) e digite o valor real.` } };
+  const c = toCity(BASE.fields, row), f = wgFit(), v = estimateWg(f, c.aluguel_novo);
+  return { ags, name: c.nome.split(',')[0], rent_m2: null, wg_room: v == null ? null : { value: v, source_id: 'inkar-bbsr', estimated: true,
+    notes: `Estimativa: o aluguel de contrato novo desta cidade (~${nf(c.aluguel_novo, 1)} €/m², anúncios, BBSR/INKAR) comparado com as ${f.n} cidades que têm preço de WG pesquisado. Nessas cidades a estimativa errou até ${eur(Math.round(f.erroMax / 10) * 10)}: confira em anúncios (WG-Gesucht) e digite o valor real.` } };
 }
 function plan() {
   const route = currentRoute();
@@ -134,12 +135,12 @@ views.painel = () => {
 views.painel.after = async () => {
   if (!P) return;
   const b = await getBase();
-  const r = rank(b, P, { detail: D.detailByAgs, limit: 3 });
+  const r = rank(b, P, { detail: D.detailByAgs, limit: 3, wgFit: wgFit() });
   const el = $('#topcities');
   if (el) el.innerHTML = `<ol class="clist">${r.items.map(it => cityRow(it)).join('')}</ol>`;
 };
 
-const COMO_CURTO = 'A nota junta 7 coisas com dado oficial: aluguel (Zensus 2022), salário menos aluguel (BBSR/BA 2023), trabalho na sua área (TI pelo BBSR; ou desemprego, BA), clima (média 1991–2020), tamanho, aeroporto e faculdades. Segurança e comunidade brasileira ainda não entram.';
+const COMO_CURTO = 'A nota junta 9 coisas com dado oficial: aluguel de contrato novo (BBSR 2024), salário menos aluguel (BBSR/BA 2023), transporte e serviços perto, ambiente internacional, trabalho na sua área (TI pelo BBSR; ou desemprego, BA), clima (média 1991–2020), tamanho, aeroporto e faculdades. Segurança e comunidade brasileira ainda não entram.';
 function pendencias(p, g, velhos) {
   const itens = [];
   if (!p.costs.completo) itens.push(`${p.costs.faltando.length} custo(s) sem valor — a meta está abaixo do real. <a href="#plano">Completar</a>`);
@@ -255,7 +256,7 @@ function respostaDireta(p, f) {
     <li><span>Onde morar</span><b id="bestcity">${p.cityDefault ? 'calculando…' : esc(p.city.name) + ' (escolha sua)'}</b><small id="bestwhy">${p.cityDefault ? '' : '<button class="linklike" data-act="cidadeAuto">voltar para a cidade que o app sugere</button>'}</small></li>
     <li id="salrow" hidden><span>Salário lá</span><b id="salval"></b><small id="salwhy"></small></li>
     <li><span>Visto</span><b>${esc(p.route.name)}</b> ${ev ? pill(ev.overall) : ''}<small>${routeWhy()} · <a href="#rotas" data-act="abrirRota" data-id="${p.route.id}">ver o que falta</a></small></li>
-    <li><span>Guardar no total</span><b>${brl(hoje)}</b><small>${eur(r.goalEURUsed)} de custos${+f.buffer_pct ? ` + ${nf(+f.buffer_pct)}% de folga` : ''}, câmbio ${nf(r.fxUsed, 2)}${p.costs.completo ? '' : ` · <b>${p.costs.faltando.length} custo(s) sem valor</b>: o total real é maior`}</small></li>
+    <li><span>Guardar no total</span><b>${brl(hoje)}</b><small>${eur(r.goalEURUsed)} de custos${+f.buffer_pct ? ` + ${nf(+f.buffer_pct)}% de folga` : ''}, câmbio ${nf(r.fxUsed, 2)}${p.costs.completo ? '' : ` · <b>${p.costs.faltando.length} custo(s) sem valor</b>: o total real é maior`}<br>Se o euro ${[[1.1, 'subir 10%'], [1.2, 'subir 20%'], [0.9, 'cair 10%']].map(([k, t]) => `${t} (${nf(r.fxUsed * k, 2)}): ${brl(hoje * k)}`).join(' · ')}. Guardar parte em euro (conta em euro ou a Sperrkonto) protege desse risco.</small></li>
     <li><span>Falta juntar</span><b>${brl(falta)}</b><small>você já tem ${brl(tem)}</small></li>
     <li><span>Por mês</span><b>${r.needMonthly != null ? brl(r.needMonthly) : '—'}</b><small>${P?.objetivo?.chegada ? `para chegar em ${dt(P.objetivo.chegada)}` : 'defina a data de chegada para saber'}. ${ritmo}</small></li></ul>
     ${prova ? `<p class="small">💡 ${esc(prova).replace('não precisa', '<b>não precisa</b>')} ${rt?.funds_proof ? src(rt.funds_proof.source_id) : ''}</p>` : ''}
@@ -265,7 +266,7 @@ function respostaDireta(p, f) {
 views.plano.after = async () => {
   const b = await getBase();
   const prof = P || await example();
-  const best = rank(b, prof, { detail: D.detailByAgs, limit: 1 }).items[0];
+  const best = rank(b, prof, { detail: D.detailByAgs, limit: 1, wgFit: wgFit() }).items[0];
   if (!best) return;
   if (!S.cityChosen && S.city !== 'outra' && S.cityAuto !== best.city.ags) { S.cityAuto = best.city.ags; WGFIT = undefined; persist(); render(true); return; }
   const el = $('#bestcity'), w = $('#bestwhy');
@@ -276,8 +277,9 @@ views.plano.after = async () => {
     const quarto = plan().costs.linhas.find(l => l.id === 'aluguel')?.eur;
     if (li && sal != null) {
       li.hidden = false;
-      $('#salval').textContent = `~${eur(sal)} bruto/mês`;
-      $('#salwhy').innerHTML = `mediana ${esc(t.quem)} no distrito (BBSR/INKAR, dez/2023)${quarto ? ` · menos o quarto (~${eur(quarto)}) sobram ~${eur(sal - quarto)} antes dos impostos` : ''}. Quem está chegando costuma ganhar menos que a mediana.${desejoTxt(prof, sal)}${setorTxt(prof) ? `<br>${setorTxt(prof)}` : ''}`;
+      const lq = liquido(sal, D.impostos?.values, { semFilhos23: semFilhos23(prof) });
+            $('#salval').textContent = lq ? `~${eur(lq.liquido)} líquido/mês` : `~${eur(sal)} bruto/mês`;
+      $('#salwhy').innerHTML = `${eur(sal)} bruto: mediana ${esc(t.quem)} no distrito (BBSR/INKAR, dez/2023)${lq ? `. Líquido estimado: −${eur(lq.social)} de previdência, saúde e desemprego, −${eur(lq.imposto)} de imposto (2026, solteiro, classe I, sem igreja; ${src('estg-32a')})` : ''}${quarto ? ` · menos o quarto (~${eur(quarto)}) sobram ~${eur((lq ? lq.liquido : sal) - quarto)}${lq ? '' : ' antes dos impostos'}` : ''}. Quem está chegando costuma ganhar menos que a mediana.${desejoTxt(prof, sal)}${setorTxt(prof) ? `<br>${setorTxt(prof)}` : ''}`;
     }
   }
   if (w && !S.cityChosen) { const m = reasons(best); w.innerHTML = `a que mais combina com você entre as 10.943 cidades: ${m.pros.map(esc).join(', ')}${m.cons.length ? ` · contra: ${m.cons.map(esc).join(', ')}` : ''}`; }
@@ -294,11 +296,13 @@ let D_estado = uf => uf;
 views.cidades = () => sign('Cidades', 'As 10.943 cidades da Alemanha, da que mais combina com você para a que menos') +
   card(`<details class="como"><summary>Como a nota é feita (toque para ver)</summary><ul>
     <li><b>Nota de 0 a 100</b> = o quanto a cidade combina com o que <b>você</b> marcou como importante na entrevista (bloco I).</li>
-    <li><b>Custo de moradia</b>: aluguel frio médio por m² do Zensus 2022 (dado oficial, de maio/2022). Os preços de hoje são maiores, mas a comparação entre cidades vale.</li>
+    <li><b>Custo de moradia</b>: aluguel de <b>contrato novo</b> por m² (anúncios do distrito, BBSR/INKAR 2024, ajustado pelo município com o Zensus 2022). Se você marcou o tipo de moradia e o orçamento (bloco G), a nota cai quando o quarto ou o apê passa do orçamento.</li>
     <li><b>Mercado de trabalho</b>: se você marcou a <b>área de trabalho</b> (bloco B), conta quantas pessoas foram contratadas nessa área no distrito e na região em 12 meses (Agência Federal de Emprego, BA). Sem área, ou sem esse dado no distrito: desemprego do distrito (nov/2026) e distância até uma cidade de 100 mil+.</li>
-    <li><b>Salário menos aluguel</b>: salário mediano bruto do distrito para a sua formação (técnico/Ausbildung, diploma ou todos), menos o aluguel de 50 m². Cidade barata com salário baixo não ganha só por ser barata. Fonte: BBSR/INKAR com dados da BA (dez/2023).</li>
+    <li><b>Salário menos aluguel</b>: salário mediano bruto do distrito para a sua formação (técnico/Ausbildung, diploma ou todos), menos o aluguel que você vai pagar (quarto em WG ou apê de 40 m², pelo bloco G). Cidade barata com salário baixo não ganha só por ser barata. Fonte: BBSR/INKAR com dados da BA (dez/2023).</li>
     <li><b>TI</b>: se a sua área é TI, conta a parte dos empregos do distrito em TI e serviços científicos (BBSR/INKAR, 2023), em todos os 400 distritos.</li>
     <li><b>Clima</b>: médias de 1991–2020 do serviço de meteorologia (DWD), da estação mais perto. Conta o que você marcou na entrevista (inverno menos frio, sol ou neve).</li>
+    <li><b>Transporte e serviços</b>: quantos moradores têm ônibus/trem frequente, mercado e clínico geral a até 1 km, e minutos até a estação de trem rápido (BBSR/INKAR, por município).</li>
+    <li><b>Ambiente internacional</b>: % de estrangeiros no distrito (BBSR/INKAR). Não conta brasileiros, é só um sinal.</li>
     <li><b>Também entram</b>: tamanho da cidade, aeroporto grande perto e faculdades perto.</li>
     <li><b>Ainda não entram</b> (sem dado aberto confiável): segurança, vida cultural, comunidade brasileira e facilidade de achar moradia.</li>
     <li><span class="tag det">quarto em WG</span> = cidade com preço de quarto em república pesquisado (10 cidades, inverno 2026/27). Não é recomendação: são as que têm esse estudo publicado.</li>
@@ -315,7 +319,7 @@ views.cidades.after = async () => {
   if (!$('#rank')) return;
   if (!$('[data-st="uf"] option[value="01"]')) return render();
   const prof = P || await example();
-  const r = rank(b, prof, { detail: D.detailByAgs, onlyReliable: !S.allData, state: S.uf || '', size: S.size || '', query: S.q || '', limit: S.limit || 50 });
+  const r = rank(b, prof, { detail: D.detailByAgs, onlyReliable: !S.allData, state: S.uf || '', size: S.size || '', query: S.q || '', limit: S.limit || 50, wgFit: wgFit() });
   const w = Object.entries(r.weights).filter(([, x]) => x > 0);
   const usados = w.filter(([k]) => ['custo', 'emprego', 'clima', 'universidade', 'aeroporto', 'tamanho'].includes(k));
   $('#rank').innerHTML = `<p class="muted pad small">${P ? 'Pelo seu perfil' : 'Com o perfil de exemplo (faça a entrevista para usar o seu)'} · importância que você deu: ${usados.map(([k, x]) => `${esc(CRITERIA[k].label.replace(' (proxy)', ''))} ${x}/10`).join(' · ')} · ${nf(r.total)} cidades no filtro</p><ol class="clist">${r.items.map(it => cityRow(it, `<div class="small rowx"><details><summary>Ver a conta</summary>${explain(it)}</details><label class="check small"><input type="checkbox" data-cmp="${it.city.ags}" ${(S.compare || []).includes(it.city.ags) ? 'checked' : ''}> comparar</label></div>`)).join('')}</ol>
@@ -333,6 +337,7 @@ views.cidade.after = async (ags) => {
   const el = $('#cdet'); if (!el) return;
   if (!row) { el.innerHTML = card('<p>Município não encontrado.</p>'); return; }
   const c = toCity(b.fields, row); c.detail = D.detailByAgs[ags] || null;
+  if (!c.detail?.wg_room?.value) c.wg_est = estimateWg(wgFit(), c.aluguel_novo);
   const it = scoreCity(c, P || await example());
   const fm = b.field_meta, d = c.detail;
   const lin = (l, v, m) => `<li><span>${l}</span><b>${v}</b>${m ? `<small>${src(m.source_id)} · ${dia(m.retrieved_at)} · confiança ${CONF[m.confidence]}${m.estimated ? ' · estimado' : ''}</small>` : ''}</li>`;
@@ -342,13 +347,24 @@ views.cidade.after = async (ags) => {
       ${lin('Urbanização', ({ 1: 'densa', 2: 'média', 3: 'baixa' })[c.urb] || '—', fm.urb)}${lin('Cidade grande mais perto', c.gc_km === 0 ? 'é a própria' : `${esc(c.gc_nome)} · ${c.gc_km} km`, fm.gc_km)}
       ${lin('Aeroporto grande', `${esc(c.aero_iata)} · ${c.aero_km} km`, fm.aero_km)}${lin('Hochschule mais perto', `${nf(c.uni_km, 1)} km (${c.uni_25km} a até 25 km)`, fm.uni_km)}
       ${d?.rent_m2?.value != null ? lin('Aluguel frio médio (oficial)', `${eur(d.rent_m2.value, 2)}/m² · ~${eur(d.rent_m2.value * 50)} por 50 m²`, d.rent_m2)
-        : lin('Aluguel frio médio', c.aluguel_m2 == null ? '<span class="badge warn">dado incompleto</span>' : `${eur(c.aluguel_m2, 2)}/m² · ~${eur(c.aluguel_m2 * 50)} por 50 m²`, fm.aluguel_m2)}
+        : lin('Aluguel frio médio (contratos antigos)', c.aluguel_m2 == null ? '<span class="badge warn">dado incompleto</span>' : `${eur(c.aluguel_m2, 2)}/m² · ~${eur(c.aluguel_m2 * 50)} por 50 m²`, fm.aluguel_m2)}
+      ${lin('Aluguel de contrato novo (anúncios)', c.aluguel_novo == null ? '<span class="badge warn">dado incompleto</span>' : `~${eur(c.aluguel_novo, 1)}/m² · ~${eur(c.aluguel_novo * 40)} por 40 m²${c.aluguel_novo_kreis != null ? ` <small>(distrito: ${eur(c.aluguel_novo_kreis)}/m²)</small>` : ''}`, fm.aluguel_novo)}
+      ${!d?.wg_room?.value && c.wg_est ? lin('Quarto em WG (estimado)', `~${eur(c.wg_est)} por mês`, { ...fm.aluguel_novo, notes: '' }) : ''}
       ${(() => { const ar = areaOf(P), j = ar && jobsFor(c.kreis, ar.id), jm = jobsMeta(); return ar ? lin(`Contratações em ${esc(ar.l)}`, j?.contr == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(j.contr)} em 12 meses no distrito${j.reg != null ? ` · ${nf(j.reg)} na região (30 km)` : ''}${j.parte != null ? ` · ${nf(j.parte * 100, 1)}% dos empregos (Alemanha: ${nf((j.parteNac || 0) * 100, 1)}%)` : ''}`, jm ? { source_id: jm.source_id, retrieved_at: jm.retrieved_at, confidence: 'high' } : null) : ''; })()}
       ${lin('Salário mediano no distrito (bruto/mês)', c.salario_med == null ? '<span class="badge warn">dado incompleto</span>' : `${eur(c.salario_med)} todos · ${c.salario_tec == null ? '—' : eur(c.salario_tec)} com formação técnica · ${c.salario_acad == null ? '—' : eur(c.salario_acad)} com diploma`, fm.salario_med)}
       ${setorTxt(P || null) ? `<li><span>Sua área no país</span><b class="small">${setorTxt(P)}</b></li>` : ''}
       ${lin('Empregos em TI e ciências', c.ti_pct == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.ti_pct, 1)}% dos empregos do distrito`, fm.ti_pct)}
+      ${lin('Estrangeiros no distrito', c.estrang_pct == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.estrang_pct, 1)}% da população`, fm.estrang_pct)}
       ${lin('Desemprego no distrito', c.desemprego == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.desemprego, 1)}% (média do estado: ${nf(b.desemprego_uf?.valores?.[c.uf], 1)}%)`, fm.desemprego)}</ul>
-      <p class="small muted">O aluguel do Zensus é a média dos contratos que já existiam em 2022; um contrato novo hoje costuma sair bem mais caro. Use para comparar cidades.</p>`) +
+      <p class="small muted">O aluguel do Zensus é a média dos contratos que já existiam em 2022. O de contrato novo vem de anúncios do distrito (BBSR) e é o mais perto do que você vai pagar ao alugar agora.</p>`) +
+    card(`<h2>Transporte e serviços</h2>${c.onibus_pct == null ? '<p><span class="badge warn">dado incompleto</span></p>' : `<ul class="kv">
+      ${lin('Ônibus/trem perto de casa', `${nf(c.onibus_pct)}% dos moradores`, fm.onibus_pct)}
+      ${c.ice_min != null ? lin('Estação de trem rápido (IC/ICE)', `~${nf(c.ice_min)} min de carro`, fm.ice_min) : ''}
+      ${c.polo_min != null ? lin('Cidade-polo mais perto', `~${nf(c.polo_min)} min de carro`, fm.polo_min) : ''}
+      ${c.mercado_pct != null ? lin('Mercado a até 1 km', `${nf(c.mercado_pct)}% dos moradores`, fm.mercado_pct) : ''}
+      ${c.medico_pct != null ? lin('Clínico geral a até 1 km', `${nf(c.medico_pct)}% dos moradores`, fm.medico_pct) : ''}
+      ${c.internet_pct != null ? lin('Internet de 100 Mbit/s ou mais', `${nf(c.internet_pct)}% das casas`, fm.internet_pct) : ''}</ul>
+      <p class="small muted">"Perto" = até 1 km. O ônibus/trem conta só pontos com 20 partidas ou mais por dia. O Deutschlandticket vale em todo ônibus, metrô e trem regional do país.</p>`}`) +
     card(`<h2>Clima</h2>${c.t_ano == null ? '<p><span class="badge warn">dado incompleto</span> sem estação do DWD a até 40 km.</p>' : `<ul class="kv">
       ${lin('Temperatura média no ano', nf(c.t_ano, 1) + ' °C', fm.t_ano)}${lin('Janeiro / julho (médias)', `${nf(c.t_jan, 1)} °C / ${nf(c.t_jul, 1)} °C`, fm.t_jan)}
       ${lin('Sol', nf(c.sol_h) + ' horas por ano', fm.sol_h)}${lin('Chuva', nf(c.chuva_mm) + ' mm por ano', fm.chuva_mm)}
@@ -365,16 +381,19 @@ views.cidade.after = async (ags) => {
 views.comparar = () => `<div id="cmp"><p class="muted pad">Carregando…</p></div>`;
 views.comparar.after = async () => {
   const b = await getBase(), prof = P || await example();
-  const cs = (S.compare || []).map(a => b.rows.find(r => r[0] === a)).filter(Boolean).map(r => { const c = toCity(b.fields, r); c.detail = D.detailByAgs[c.ags] || null; return { c, s: scoreCity(c, prof) }; });
+  const cs = (S.compare || []).map(a => b.rows.find(r => r[0] === a)).filter(Boolean).map(r => { const c = toCity(b.fields, r); c.detail = D.detailByAgs[c.ags] || null; if (!c.detail?.wg_room?.value) c.wg_est = estimateWg(wgFit(), c.aluguel_novo); return { c, s: scoreCity(c, prof) }; });
   const el = $('#cmp'); if (!el) return;
   if (!cs.length) { el.innerHTML = sign('Comparar') + card('<p>Marque até 3 cidades em <a href="#cidades">Cidades</a>.</p>'); return; }
   const lin = (l, f) => `<tr><th>${l}</th>${cs.map(x => `<td>${f(x)}</td>`).join('')}</tr>`;
   el.innerHTML = sign('Comparar cidades') + card(`<div class="tw"><table class="cmp"><thead><tr><th></th>${cs.map(x => `<th><a href="#cidade/${x.c.ags}">${esc(x.c.nome.split(',')[0])}</a></th>`).join('')}</tr></thead><tbody>
     ${lin('Nota', x => `<b>${Math.round(x.s.final * 100)}</b>`)}${lin('Estado', x => esc(b.estados[x.c.uf]))}${lin('População', x => nf(x.c.pop))}
-    ${lin('Aluguel frio (Zensus 2022)', x => (x.c.aluguel_m2 == null ? '<span class="badge warn">sem dado</span>' : eur(x.c.aluguel_m2, 2) + '/m²'))}
-    ${lin('Quarto em WG', x => (x.c.detail?.wg_room?.value ? val(x.c.detail.wg_room, v => eur(v)) : '<span class="badge warn">não pesquisado</span>'))}
+    ${lin('Aluguel de contrato novo', x => (x.c.aluguel_novo == null ? '<span class="badge warn">sem dado</span>' : '~' + eur(x.c.aluguel_novo, 1) + '/m²'))}
+    ${lin('Aluguel antigo (Zensus 2022)', x => (x.c.aluguel_m2 == null ? '<span class="badge warn">sem dado</span>' : eur(x.c.aluguel_m2, 2) + '/m²'))}
+    ${lin('Quarto em WG', x => (x.c.detail?.wg_room?.value ? val(x.c.detail.wg_room, v => eur(v)) : x.c.wg_est ? `~${eur(x.c.wg_est)} <small>estimado</small>` : '<span class="badge warn">sem dado</span>'))}
     ${lin('Salário mediano (bruto)', x => (x.c.salario_med == null ? '—' : `${eur(x.c.salario_med)}<br><small>técnico ${x.c.salario_tec == null ? '—' : eur(x.c.salario_tec)}</small>`))}
     ${lin('Empregos em TI', x => (x.c.ti_pct == null ? '—' : nf(x.c.ti_pct, 1) + '%'))}
+    ${lin('Ônibus/trem perto', x => (x.c.onibus_pct == null ? '—' : nf(x.c.onibus_pct) + '%'))}${lin('Trem rápido (IC/ICE)', x => (x.c.ice_min == null ? '—' : `~${nf(x.c.ice_min)} min`))}
+    ${lin('Estrangeiros', x => (x.c.estrang_pct == null ? '—' : nf(x.c.estrang_pct, 1) + '%'))}
     ${lin('Desemprego (distrito)', x => (x.c.desemprego == null ? '—' : nf(x.c.desemprego, 1) + '%'))}
     ${lin('Janeiro / julho', x => (x.c.t_jan == null ? '—' : `${nf(x.c.t_jan, 1)} / ${nf(x.c.t_jul, 1)} °C`))}${lin('Sol por ano', x => (x.c.sol_h == null ? '—' : nf(x.c.sol_h) + ' h'))}
     ${lin('Cidade grande', x => (x.c.gc_km === 0 ? 'é a própria' : `${esc(x.c.gc_nome)} ${x.c.gc_km} km`))}${lin('Aeroporto', x => `${esc(x.c.aero_iata)} ${x.c.aero_km} km`)}
@@ -492,9 +511,10 @@ views.mais = () => sign('Mais') + `<nav class="menu">${[
 ].map(([h, i, t, s]) => `<a href="${h}"><span class="ic" aria-hidden="true">${i}</span><b>${t}</b><small>${s}</small></a>`).join('')}</nav>`;
 
 function updBanner() {
-  if (!updNew() || (updAuto() && !UPD.ready) || updDismissed()) return '';
-  return card(`<div class="row between"><div><b>Nova versão do Wegweiser: ${esc(updLabel())}</b><br><small class="muted">Você está na ${esc(D.meta.version)}.</small><br><small class="muted">${UPD.ready ? 'Já foi baixada. Entra sozinha na próxima vez que abrir.' : 'Baixe e instale por cima: seus dados continuam.'}</small></div>
-    <div class="row"><button class="btn small primary" data-act="updGet">${UPD.ready ? 'Usar a ' + esc(updLabel()) : 'Atualizar'}</button><button class="btn small ghost" data-act="updNo" aria-label="Agora não">×</button></div></div>`, 'upd');
+  // a versão nova entra sozinha e em silêncio; o cartão só aparece quando é preciso instalar o APK de novo
+  if (!updNew() || !UPD.needApk || updDismissed()) return '';
+  return card(`<div class="row between"><div><b>Instale o app de novo</b><br><small class="muted">Esta atualização muda a parte do celular e não entra sozinha. Baixe e instale por cima: seus dados continuam.</small></div>
+    <div class="row"><button class="btn small primary" data-act="updGet">Atualizar</button><button class="btn small ghost" data-act="updNo" aria-label="Agora não">×</button></div></div>`, 'upd');
 }
 views.sobre = () => {
   const botao = !NATIVE ? '<p class="small">No navegador o app se atualiza sozinho: a cada abertura ele confere a versão no servidor.</p>'
@@ -601,6 +621,7 @@ document.addEventListener('input', e => { if (e.target.type === 'range') { const
   initTheme(() => (location.hash.slice(1) || 'painel').split('/')[0]);
   try {
     D = await loadCore();
+    setTaxes(D.impostos?.values);
   } catch (e) { view.innerHTML = card(`<p>Não consegui carregar os dados (${esc(e.message)}). Abra com internet uma vez para o app funcionar offline.</p>`); return; }
   P = loadProfile(); S = loadState(); S.costs = S.costs || {}; S.done = S.done || {}; S.timeline = S.timeline || {};
   FX = await loadFx(D.official);
@@ -608,7 +629,7 @@ document.addEventListener('input', e => { if (e.target.type === 'range') { const
   onUpdate(() => { if (/^(|#|#painel|#sobre)$/.test(location.hash)) render(true); });
   // versão nova do site: recarrega sozinho, mas nunca no meio de uma digitação
   registerSW(() => {
-    const recarregar = () => { toast('Versão nova do Wegweiser carregada'); setTimeout(() => location.reload(), 900); };
+    const recarregar = () => location.reload();
     if (!document.activeElement?.matches('input,select,textarea')) recarregar();
     else document.addEventListener('focusout', () => setTimeout(recarregar, 300), { once: true });
   });

@@ -1,9 +1,10 @@
 # PROJECT_STATUS — Wegweiser
 
-Atualizado: 2026-12-17 · Skill: Software Lab · Versão: 0.5.3 · Repo: https://github.com/RickDevDadz7/wegweiser (público)
+Atualizado: 2026-12-17 · Skill: Software Lab · Versão: 0.6.0 · Repo: https://github.com/RickDevDadz7/wegweiser (público)
 
 ## Pronto [V]
-- Motores com testes (37/37): poupança, custos, ranking (com área de trabalho), rotas, linha do tempo, validade, estimativa de WG.
+- Motores com testes (40/40): poupança, custos, ranking (com área de trabalho), rotas, linha do tempo, validade, estimativa de WG.
+- 0.6.0: aluguel de contrato novo, salário líquido 2026, transporte e serviços, ambiente internacional, câmbio em cenários, Chancenkarte com 12 critérios, atualização silenciosa.
 - 0.5.3: salário desejado no perfil (comparação no Plano e pista nos vistos com salário mínimo).
 - 0.5.2: quanto cada área paga no país (setor parecido, Destatis abr/2025). Entgeltatlas da BA recusa acesso de fora (403).
 - 0.5.1: salário por distrito (BBSR/INKAR) e critério "Salário menos aluguel"; TI por distrito pelo INKAR em todos os 400 distritos.

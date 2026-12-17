@@ -3,6 +3,13 @@
 // Penalidade de dado pobre: nota final = nota × (0,7 + 0,3 × completude).
 
 import { areaOf, jobsFor } from './jobs.js';
+import { estimateWg } from './wgestimate.js';
+import { liquido } from './netto.js';
+
+// valores de imposto e contribuição (data/work/impostos.json); sem eles, a nota usa o bruto
+let TAX = null;
+export const setTaxes = t => { TAX = t || null; };
+export const semFilhos23 = p => !(+p?.pessoal?.dependentes > 0) && (p?.pessoal?.idade == null || +p.pessoal.idade >= 23);
 
 const clamp = x => Math.max(0, Math.min(1, x));
 // formatadores criados uma vez só (criar um por cidade deixava o ranking 4× mais lento)
@@ -13,23 +20,45 @@ const dec = (x, n) => NF[n].format(Number(x));
 // salário que vale para o perfil: formação técnica/Ausbildung, diploma universitário ou todos
 export function salarioTipo(p) {
   const n = p?.formacao?.nivel;
-  if (['superior', 'pos'].includes(n)) return { campo: 'salario_acad', quem: 'de quem tem diploma universitário', curto: 'com diploma', faixa: [4300, 6200] };
-  if (['tecnico', 'medio', 'cursando_superior', 'cursando_medio'].includes(n)) return { campo: 'salario_tec', quem: 'de quem tem formação profissional (técnico/Ausbildung)', curto: 'de técnico', faixa: [2600, 3800] };
-  return { campo: 'salario_med', quem: 'de todos os empregos', curto: 'mediano', faixa: [2600, 3800] };
+  if (['superior', 'pos'].includes(n)) return { campo: 'salario_acad', quem: 'de quem tem diploma universitário', curto: 'com diploma', faixa: [4300, 6200], faixaLiq: [2000, 3300] };
+  if (['tecnico', 'medio', 'cursando_superior', 'cursando_medio'].includes(n)) return { campo: 'salario_tec', quem: 'de quem tem formação profissional (técnico/Ausbildung)', curto: 'de técnico', faixa: [2600, 3800], faixaLiq: [1300, 2300] };
+  return { campo: 'salario_med', quem: 'de todos os empregos', curto: 'mediano', faixa: [2600, 3800], faixaLiq: [1300, 2300] };
 }
 
 // row = objeto com os campos da base (ver toCity) + detalhe opcional
+// quanto a pessoa vai pagar de aluguel por mês nesta cidade, pelo tipo de moradia do perfil
+export function moradiaMes(c, p) {
+  const tipo = p?.moradia?.tipo, ape = tipo === 'ape' || tipo === 'casa';
+  const wg = c.detail?.wg_room?.value ?? c.wg_est ?? null;
+  if (!ape && wg != null) return { eur: wg, oque: 'quarto em WG', est: c.detail?.wg_room?.value == null };
+  const m2 = c.aluguel_novo ?? c.aluguel_m2;
+  if (m2 == null) return null;
+  return ape ? { eur: Math.round(m2 * 40), oque: 'apê de 40 m² (frio)', est: true } : { eur: Math.round(m2 * 25), oque: 'metade de um apê de 50 m² (frio)', est: true };
+}
+
 export const CRITERIA = {
   custo: {
     label: 'Custo de moradia', weightKey: 'custo',
-    score: c => {
-      const m2 = c.aluguel_m2, wg = c.detail?.wg_room?.value;
-      const extra = wg != null ? ` · quarto em WG ~${fmt(wg)} €` : '';
-      if (m2 != null) {
-        return { s: clamp((13 - m2) / 7), why: `aluguel frio médio dos contratos existentes: ${dec(m2, 2)} €/m² (Zensus 2022, maio/2022). 6 € ou menos = nota cheia, 13 € ou mais = zero${extra}`, short: `aluguel ${m2 <= 8 ? 'barato' : m2 <= 10.5 ? 'médio' : 'caro'} (${dec(m2, 2)} €/m²)${extra}` };
+    score: (c, p) => {
+      const n = c.aluguel_novo, m2 = c.aluguel_m2, orc = +p?.moradia?.orcamento_eur, mm = moradiaMes(c, p);
+      const quanto = mm ? ` · ${mm.oque} ~${fmt(mm.eur)} €/mês${mm.est ? ' (estimado)' : ''}` : '';
+      let s, why, short;
+      if (n != null) {
+        s = clamp((19 - n) / 10);
+        why = `aluguel de contrato NOVO ~${dec(n, 1)} €/m² (anúncios do distrito, BBSR/INKAR, ajustado pelo município)${m2 != null ? `; os contratos antigos pagam ${dec(m2, 2)} €/m² (Zensus 2022)` : ''}. 9 € ou menos = nota cheia, 19 € ou mais = zero${quanto}`;
+        short = `aluguel ${n <= 10.5 ? 'barato' : n <= 13.5 ? 'médio' : 'caro'} (~${dec(n, 1)} €/m² em contrato novo)${quanto}`;
+      } else if (m2 != null) {
+        s = clamp((13 - m2) / 7);
+        why = `aluguel frio médio dos contratos existentes: ${dec(m2, 2)} €/m² (Zensus 2022). Contrato novo sai mais caro. 6 € ou menos = nota cheia, 13 € ou mais = zero${quanto}`;
+        short = `aluguel ${m2 <= 8 ? 'barato' : m2 <= 10.5 ? 'médio' : 'caro'} (${dec(m2, 2)} €/m², contratos antigos)${quanto}`;
+      } else if (mm) { s = clamp((900 - mm.eur) / 600); why = short = `${mm.oque} ~${fmt(mm.eur)} €/mês`; }
+      else return null;
+      if (orc > 0 && mm) {
+        const r = mm.eur / orc;
+        if (r > 1) { s *= clamp(1 - (r - 1) / 0.5); why += `. Passa do seu orçamento de ${fmt(orc)} € em ${Math.round((r - 1) * 100)}%`; short += ` · acima do seu orçamento`; }
+        else why += `. Cabe no seu orçamento de ${fmt(orc)} €`;
       }
-      if (wg == null) return null;
-      return { s: clamp((900 - wg) / 600), why: `quarto em WG ~${fmt(wg)} €/mês (fonte: ${c.detail.wg_room.source_id})`, short: `quarto em WG ~${fmt(wg)} €/mês` };
+      return { s, why, short };
     },
   },
   emprego: {
@@ -81,14 +110,17 @@ export const CRITERIA = {
     score: (c, p) => {
       const t = salarioTipo(p), sal = c[t.campo];
       if (sal == null) return null;
-      const al = c.aluguel_m2 == null ? null : c.aluguel_m2 * 50;
-      const sobra = al == null ? sal : sal - al;
-      const [z, f] = t.faixa; // abaixo de z = zero, acima de f = nota cheia
+      const mm = moradiaMes(c, p), al = mm?.eur ?? null;
+      const liq = TAX ? liquido(sal, TAX, { semFilhos23: semFilhos23(p) }) : null;
+      const base = liq ? liq.liquido : sal, [z, f] = liq ? t.faixaLiq : t.faixa; // abaixo de z = zero, acima de f = nota cheia
+      const sobra = al == null ? base : base - al;
       const s = clamp((sobra - z) / (f - z));
+      const fonte = 'BBSR/INKAR, dados BA dez/2023';
       return {
         s,
-        why: `salário mediano bruto no distrito ${t.quem}: ${fmt(sal)} €/mês (BBSR/INKAR, dados BA dez/2023)${al == null ? ' (sem aluguel para descontar)' : ` menos aluguel frio de 50 m² (~${fmt(al)} €, Zensus 2022) = sobra ${fmt(sobra)} €`}. ${fmt(z)} € = zero, ${fmt(f)} € = nota cheia. É bruto (antes de impostos) e é a mediana de quem já trabalha lá: no começo costuma ser menos.`,
-        short: `salário ${t.curto} ~${fmt(sal)} € bruto${al == null ? '' : `, sobra ~${fmt(sobra)} € após aluguel`}`,
+        why: `salário mediano bruto no distrito ${t.quem}: ${fmt(sal)} €/mês (${fonte})${liq ? `, ~${fmt(liq.liquido)} € líquido (estimativa 2026: −${fmt(liq.social)} € de previdência, saúde e desemprego, −${fmt(liq.imposto)} € de imposto; solteiro, classe I)` : ''}${al == null ? ' (sem aluguel para descontar)' : ` menos ${mm.oque} (~${fmt(al)} €) = sobra ${fmt(sobra)} €`}. ${fmt(z)} € = zero, ${fmt(f)} € = nota cheia. É a mediana de quem já trabalha lá: no começo costuma ser menos.`,
+        short: liq ? `salário ${t.curto} ~${fmt(sal)} € bruto (~${fmt(liq.liquido)} € líquido)${al == null ? '' : `, sobra ~${fmt(sobra)} € após aluguel`}`
+          : `salário ${t.curto} ~${fmt(sal)} € bruto${al == null ? '' : `, sobra ~${fmt(sobra)} € após aluguel`}`,
       };
     },
   },
@@ -134,6 +166,22 @@ export const CRITERIA = {
       return { s, why: `${short}; você ${gosto} (${fonte})`, short: `${s >= 0.6 ? 'clima bom para você' : s < 0.35 ? 'clima pior para você' : 'clima médio'}: ${short}` };
     },
   },
+  transporte: {
+    label: 'Transporte e serviços perto', weightKey: 'transporte',
+    score: (c, p) => {
+      if (c.onibus_pct == null) return null;
+      const carro = p?.estilo?.transporte === 'carro';
+      const trem = c.ice_min == null ? 0.5 : clamp(1 - (c.ice_min - 10) / 35); // 10 min = cheia, 45 min = zero
+      const perto = ((c.mercado_pct ?? 50) + (c.medico_pct ?? 50)) / 200;
+      const s = carro ? 0.3 * c.onibus_pct / 100 + 0.3 * perto + 0.4 * trem : 0.5 * c.onibus_pct / 100 + 0.25 * perto + 0.25 * trem;
+      const why = `${fmt(c.onibus_pct)}% moram a até 1 km de ponto de ônibus/trem com 20+ partidas por dia; ${c.mercado_pct == null ? '?' : fmt(c.mercado_pct)}% perto de mercado e ${c.medico_pct == null ? '?' : fmt(c.medico_pct)}% perto de clínico geral; ${c.ice_min == null ? 'tempo até trem rápido sem dado' : `~${fmt(c.ice_min)} min de carro até estação IC/ICE`} (BBSR/INKAR, por município)${carro ? '. Você prefere carro: pesa mais a estação de trem e menos o ônibus' : ''}`;
+      return { s, why, short: `${s >= 0.7 ? 'dá para viver sem carro' : s >= 0.45 ? 'transporte razoável' : 'depende de carro'}: ${fmt(c.onibus_pct)}% perto de ônibus/trem, ICE a ~${c.ice_min == null ? '?' : fmt(c.ice_min)} min` };
+    },
+  },
+  internacional: {
+    label: 'Ambiente internacional', weightKey: 'internacional',
+    score: c => (c.estrang_pct == null ? null : { s: clamp((c.estrang_pct - 6) / 16), why: `${dec(c.estrang_pct, 1)}% da população do distrito é estrangeira (BBSR/INKAR). Mais estrangeiros costuma significar mais gente de fora, serviços em outras línguas e mais chance de achar brasileiros, mas não conta brasileiros. 6% = zero, 22% ou mais = nota cheia`, short: `${dec(c.estrang_pct, 1)}% de estrangeiros no distrito` }),
+  },
   comunidade: { label: 'Comunidade brasileira', weightKey: 'comunidade', score: () => null },
   seguranca: { label: 'Segurança', weightKey: 'seguranca', score: () => null },
   cultura: { label: 'Vida cultural', weightKey: 'cultura', score: () => null },
@@ -142,7 +190,7 @@ export const CRITERIA = {
 };
 
 // a Camada Detalhe preenche campos planejados da base (15 no total): quarto_wg, aluguel_m2, comunidade_brasileira
-export const PLANNED_FIELDS = 17;
+export const PLANNED_FIELDS = 20;
 export function detailCompleteness(c) {
   const base = c.completeness || 0;
   if (!c.detail) return base;
@@ -165,6 +213,8 @@ export function weightsOf(profile) {
   for (const [id, cr] of Object.entries(CRITERIA)) {
     w[id] = cr.weightKey === '_tamanho' ? (['grande', 'media', 'pequena'].includes(profile?.estilo?.tamanho) ? 5 : 0)
       : cr.weightKey === 'salario' && p.salario == null ? Math.max(+(p.custo ?? 5), +(p.emprego ?? 5))
+      : cr.weightKey === 'transporte' && p.transporte == null ? (profile?.estilo?.transporte === 'carro' ? 2 : ['transporte', 'a_pe', 'bicicleta'].includes(profile?.estilo?.transporte) ? 7 : 4)
+      : cr.weightKey === 'internacional' && p.internacional == null ? (profile?.estilo?.comunidade_br === true ? 6 : profile?.estilo?.comunidade_br === false ? 1 : 3)
       : +(p[cr.weightKey] ?? 5);
   }
   return w;
@@ -188,7 +238,7 @@ export function scoreCity(c, profile, weights = weightsOf(profile)) {
   return { raw, factor, final: raw * factor, coverage: pedidos ? pesos / pedidos : 0, completeness, parts };
 }
 
-export function rank(base, profile, { detail = {}, onlyReliable = true, state = '', size = '', query = '', limit = 50 } = {}) {
+export function rank(base, profile, { detail = {}, onlyReliable = true, state = '', size = '', query = '', limit = 50, wgFit = null } = {}) {
   const weights = weightsOf(profile);
   const q = query.trim().toLowerCase();
   const out = [];
@@ -201,6 +251,7 @@ export function rank(base, profile, { detail = {}, onlyReliable = true, state = 
     if (size === 'pequena' && !(c.pop < 20000)) continue;
     if (q && !c.nome.toLowerCase().includes(q)) continue;
     c.detail = detail[c.ags] || null;
+    if (wgFit && !c.detail?.wg_room?.value) c.wg_est = estimateWg(wgFit, c.aluguel_novo);
     out.push({ city: c, ...scoreCity(c, profile, weights) });
   }
   out.sort((a, b) => b.final - a.final || (b.city.pop || 0) - (a.city.pop || 0));

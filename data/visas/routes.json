@@ -75,14 +75,14 @@
     }
    ],
    "points": {
-    "source_id": "mig-chancenkarte",
+    "source_id": "aufenthg-20b-anlage",
     "retrieved_at": "2026-12-17",
-    "confidence": "medium",
+    "confidence": "high",
     "verify_before_use": true,
-    "notes": "Só os critérios conferidos estão aqui. Existem outros (idade, estadias anteriores na Alemanha, profissão em falta etc.): veja a tabela completa na fonte.",
+    "notes": "Tabela completa do Anexo do AufenthG (§ 20b): 12 critérios, mínimo 6 pontos. Os pontos de experiência e de profissão em falta só valem para experiência e formação ligadas à sua qualificação; idade conta no dia do pedido.",
     "items": [
      {
-      "text": "Reconhecimento parcial da formação",
+      "text": "Reconhecimento parcial da formação (o órgão alemão pediu complementação)",
       "points": 4,
       "check": {
        "field": "reconhecido",
@@ -91,7 +91,7 @@
       }
      },
      {
-      "text": "Alemão B2 ou mais",
+      "text": "Alemão bom (B2 ou mais)",
       "points": 3,
       "check": {
        "field": "alemao",
@@ -100,7 +100,7 @@
       }
      },
      {
-      "text": "Alemão B1",
+      "text": "Alemão suficiente (B1)",
       "points": 2,
       "check": {
        "field": "alemao",
@@ -109,16 +109,101 @@
       }
      },
      {
-      "text": "2+ anos de experiência nos últimos 5 anos",
-      "points": 2,
+      "text": "Alemão básico (A2)",
+      "points": 1,
       "check": {
-       "field": "experiencia_anos",
-       "op": ">=",
-       "value": 2
+       "field": "alemao",
+       "op": "==",
+       "value": "A2"
       }
      },
      {
-      "text": "Parceiro(a) também cumpre os requisitos",
+      "text": "Inglês C1 ou mais",
+      "points": 1,
+      "check": {
+       "field": "ingles",
+       "op": ">=",
+       "value": "C1"
+      }
+     },
+     {
+      "text": "5+ anos de experiência na sua área nos últimos 7 anos",
+      "points": 3,
+      "check": {
+       "field": "experiencia_anos",
+       "op": ">=",
+       "value": 5
+      }
+     },
+     {
+      "text": "2+ anos de experiência na sua área nos últimos 5 anos (se não tiver os 5 anos)",
+      "points": 2,
+      "check": {
+       "all": [
+        {
+         "field": "experiencia_anos",
+         "op": ">=",
+         "value": 2
+        },
+        {
+         "field": "experiencia_anos",
+         "op": "<=",
+         "value": 4.99
+        }
+       ]
+      }
+     },
+     {
+      "text": "Formação numa profissão em falta na Alemanha (ex.: TI, engenharia, saúde; confira se a sua conta)",
+      "points": 1,
+      "check": {
+       "field": "area_trabalho",
+       "op": "in",
+       "value": [
+        "ti",
+        "engenharia",
+        "saude"
+       ]
+      }
+     },
+     {
+      "text": "Até 35 anos no dia do pedido",
+      "points": 2,
+      "check": {
+       "field": "idade",
+       "op": "<=",
+       "value": 35
+      }
+     },
+     {
+      "text": "Entre 36 e 40 anos no dia do pedido",
+      "points": 1,
+      "check": {
+       "all": [
+        {
+         "field": "idade",
+         "op": ">=",
+         "value": 36
+        },
+        {
+         "field": "idade",
+         "op": "<=",
+         "value": 40
+        }
+       ]
+      }
+     },
+     {
+      "text": "Já morou legalmente na Alemanha por 6 meses seguidos nos últimos 5 anos",
+      "points": 1,
+      "check": {
+       "field": "estadia_de_6m",
+       "op": "==",
+       "value": true
+      }
+     },
+     {
+      "text": "Cônjuge ou companheiro(a) também cumpre os requisitos e pede junto",
       "points": 1,
       "check": {
        "field": "parceiro_elegivel",

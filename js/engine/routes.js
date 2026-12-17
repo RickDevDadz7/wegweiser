@@ -18,6 +18,7 @@ export function flat(p = {}) {
     ascendencia_alema: p.pessoal?.ascendencia_alema ?? null,
     conjuge_na_alemanha: p.pessoal?.conjuge_na_alemanha ?? null,
     wh_usado: p.pessoal?.wh_usado ?? null,
+    estadia_de_6m: p.pessoal?.estadia_de_6m ?? null,
     experiencia_ti: p.formacao?.experiencia_ti ?? null,
     // salário bruto que a pessoa espera, por ano (só para dar pista nos requisitos de salário; nunca decide sozinho)
     area_trabalho: p.formacao?.area_trabalho ?? null,
@@ -70,7 +71,7 @@ export function evaluate(route, profile, official, ctx = {}) {
       else {
         const p = chancenkartePoints(route, f);
         status = p.total >= c.min ? 'atende' : 'incerto';
-        why = `${p.total} ponto(s) pelos critérios conferidos; precisa de ${c.min}. Há outros critérios na fonte que podem somar.`;
+        why = `${p.total} ponto(s) pelos 12 critérios da lei com o que você respondeu; precisa de ${c.min}.${p.total < c.min ? ' Perguntas sem resposta no perfil não somam: complete a entrevista.' : ''}`;
       }
     } else if (c.calc === 'fundos') {
       const v = official[c.ref]?.value;

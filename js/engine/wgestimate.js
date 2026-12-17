@@ -1,6 +1,6 @@
 // Estimativa do preço de quarto em WG para cidades sem pesquisa própria.
 // Reta calculada NA HORA com as cidades que têm preço de WG pesquisado (detail.json) contra o aluguel
-// oficial por m² do Zensus 2022 da mesma cidade. Nada fixo no código: mudou a pesquisa, muda a reta.
+// de contrato novo por m² (anúncios, BBSR/INKAR) da mesma cidade: R² 0,93 contra 0,78 com o Zensus 2022. Nada fixo no código: mudou a pesquisa, muda a reta.
 export function fitWg(points) {
   const p = points.filter(x => Number.isFinite(x.m2) && Number.isFinite(x.wg));
   if (p.length < 5) return null;

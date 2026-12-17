@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0 — 2026-12-17
+- fix: **atualização em silêncio**. A versão nova entra sozinha quando o app vai para o fundo, sem cartão nem aviso. O cartão só aparece quando é preciso instalar o APK de novo. No site, a página recarrega sem mostrar mensagem.
+- feat: **aluguel de contrato novo** em todas as cidades: anúncios do distrito (BBSR/INKAR, 2024), ajustados pelo município com o Zensus 2022. Em Berlim, por exemplo, é ~17 €/m² contra 7,82 €/m² dos contratos antigos. O custo de moradia e o "salário menos aluguel" passam a usar esse valor.
+- feat: a estimativa do quarto em WG agora usa o aluguel de contrato novo: R² 0,93 (antes 0,78), erro máximo ~64 € (antes ~180 €).
+- feat: o ranking usa o **tipo de moradia** e o **orçamento** do bloco G (quarto em WG ou apê de 40 m²). A nota cai quando passa do orçamento.
+- feat: **salário líquido** estimado para 2026: imposto de renda do § 32a EStG, previdência, saúde (taxa extra média 2,9%), desemprego e seguro de cuidados, com fonte oficial para cada valor. O "salário menos aluguel" e o Plano usam o líquido.
+- feat: critério novo **Transporte e serviços perto**: ônibus/trem frequente, mercado e clínico geral a até 1 km, minutos até a estação IC/ICE (BBSR/INKAR, por município). O peso segue o bloco F (carro pesa menos).
+- feat: critério novo **Ambiente internacional** (% de estrangeiros no distrito). É só um sinal e não conta brasileiros.
+- feat: o Plano mostra o total a guardar com o euro 10% e 20% mais caro e 10% mais barato.
+- feat: Chancenkarte com os **12 critérios de pontos da lei** (§ 20b e anexo do AufenthG): idade, inglês C1, experiência, profissão em falta, estadia anterior e alemão A2. Pergunta nova no bloco A.
+- feat: a página da cidade ganhou um bloco de transporte e serviços (incluindo internet de 100 Mbit/s) e mostra o aluguel novo e os estrangeiros. A comparação também.
+- data: 9 fontes novas (leis e tabelas de 2026). Base de 2,1 MB para 2,5 MB.
+- test: 40 testes.
+
 ## 0.5.3 — 2026-12-17
 - feat: **salário desejado** no perfil (bloco D, opcional, € bruto por mês). Fica como comparação e não muda a nota das cidades:
   - no Plano, mostra quanto o valor está acima ou abaixo da mediana de quem tem a sua formação na cidade escolhida;
