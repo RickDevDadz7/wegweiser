@@ -6,14 +6,14 @@ async function get(path) {
 }
 
 export async function loadCore() {
-  const [meta, sources, official, items, detail, routes, consulates, checklists] = await Promise.all([
+  const [meta, sources, official, items, detail, routes, consulates, checklists, setores] = await Promise.all([
     'data/meta.json', 'data/sources.json', 'data/costs/official.json', 'data/costs/items.json',
-    'data/cities/detail.json', 'data/visas/routes.json', 'data/consulates/brazil.json', 'data/daily-life/checklists.json',
+    'data/cities/detail.json', 'data/visas/routes.json', 'data/consulates/brazil.json', 'data/daily-life/checklists.json', 'data/work/setores.json',
   ].map(get));
   return {
     meta, sources: sources.sources, official: official.values, items: items.items, phases: items.phases,
     detail: detail.cities, detailByAgs: Object.fromEntries(detail.cities.map(c => [c.ags, c])),
-    routes: routes.routes, routeCats: routes.categories, routesNotIncluded: routes.not_included, routesDisclaimer: routes.disclaimer, longTerm: routes.long_term, consulates, checklists: checklists.lists,
+    routes: routes.routes, routeCats: routes.categories, routesNotIncluded: routes.not_included, routesDisclaimer: routes.disclaimer, longTerm: routes.long_term, consulates, checklists: checklists.lists, setores,
   };
 }
 

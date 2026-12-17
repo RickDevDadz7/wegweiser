@@ -1,0 +1,67 @@
+{
+ "schema": "setores/1",
+ "source_id": "destatis-verdienste-abr2025",
+ "retrieved_at": "2026-12-17",
+ "mes": "abril/2025",
+ "confidence": "high",
+ "notes": "Média (não mediana) do salário bruto mensal sem pagamentos extras, tempo integral, por SETOR da economia (WZ 2008), Alemanha inteira. O setor é o mais parecido com a área, não a profissão exata.",
+ "geral": 4784,
+ "setores": {
+  "ti": {
+   "setor": "Information und Kommunikation",
+   "valor": 6141
+  },
+  "saude": {
+   "setor": "Gesundheits- und Sozialwesen",
+   "valor": 4794
+  },
+  "educacao": {
+   "setor": "Erziehung und Unterricht",
+   "valor": 5282
+  },
+  "engenharia": {
+   "setor": "Verarbeitendes Gewerbe",
+   "valor": 4913
+  },
+  "industria": {
+   "setor": "Verarbeitendes Gewerbe",
+   "valor": 4913
+  },
+  "construcao": {
+   "setor": "Baugewerbe",
+   "valor": 4213
+  },
+  "logistica": {
+   "setor": "Verkehr und Lagerei",
+   "valor": 3935
+  },
+  "comercio": {
+   "setor": "Handel; Instandhaltung und Reparatur von Kraftfahrzeugen",
+   "valor": 4402
+  },
+  "hotelaria": {
+   "setor": "Gastgewerbe",
+   "valor": 3185
+  },
+  "escritorio": {
+   "setor": "Erbringung von Finanz- und Versicherungsdienstleistungen",
+   "valor": 6279
+  },
+  "midia": {
+   "setor": "Kunst, Unterhaltung und Erholung",
+   "valor": 4547
+  },
+  "ciencia": {
+   "setor": "Erbringung von freiberuflichen, wissenschaftlichen und technischen Dienstleistungen",
+   "valor": 5886
+  },
+  "servicos": {
+   "setor": "Erbringung von sonstigen wirtschaftlichen Dienstleistungen",
+   "valor": 3870
+  },
+  "agro": {
+   "setor": "Land- und Forstwirtschaft, Fischerei",
+   "valor": 3172
+  }
+ }
+}

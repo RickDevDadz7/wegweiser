@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 — 2026-12-17
+- feat: **quanto a sua área paga no país**: para cada uma das 14 áreas, o salário médio do setor mais parecido (Destatis, abril/2025, tempo integral). Ex.: TI ("Information und Kommunikation") paga em média 6.141 €/mês, 28% acima da média de todos os setores (4.784 €). Aparece no Plano, junto do salário da cidade, e na página de cada cidade. O app avisa que parte da diferença vem de quanta gente com diploma o setor tem, e não transforma isso em salário de TI por cidade.
+- data: salário por profissão e estado (Entgeltatlas da BA) **não entrou**: com a sua permissão, a API foi testada, mas a BA recusa acessos de fora do site dela (403 na chave e no token). O portal de estatística da BA também segue respondendo 429.
+- test: 36 testes.
+
 ## 0.5.1 — 2026-12-17
 - feat: **salário** por distrito em todas as cidades (400 de 401 distritos): salário mediano bruto/mês de tempo integral de todos os empregos, de quem tem formação profissional (técnico/Ausbildung) e de quem tem diploma (BBSR/INKAR com dados da BA, dez/2023, licença dl-de/by-2-0).
 - feat: novo critério do ranking **"Salário menos aluguel"**: o salário que vale para a sua formação, menos o aluguel de 50 m². O peso padrão é o maior entre custo e emprego, para que cidade barata com salário baixo não ganhe só por ser barata. Tem controle próprio no bloco I.

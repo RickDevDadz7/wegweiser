@@ -372,6 +372,12 @@
       "url": "https://www.inkar.de/",
       "type": "oficial (dados abertos)",
       "license": "Datenlizenz Deutschland – Namensnennung 2.0 (dl-de/by-2-0). Quellvermerk: BBSR Bonn 2025, link www.bbsr.bund.de. Valores arredondados pelo Wegweiser."
+    },
+    "destatis-verdienste-abr2025": {
+      "name": "Destatis — Durchschnittliche Bruttoverdienste und Arbeitszeiten, abril/2025, por setor (Vollzeit)",
+      "url": "https://www.destatis.de/DE/Themen/Arbeit/Verdienste/Verdienste-Branche-Berufe/Tabellen/bruttomonats-verdienste-stichmonat.html",
+      "type": "oficial",
+      "license": "Datenlizenz Deutschland – Namensnennung 2.0 (Quelle: Statistisches Bundesamt (Destatis), 2025)"
     }
   }
 }

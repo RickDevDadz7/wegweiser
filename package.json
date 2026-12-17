@@ -1,7 +1,7 @@
 {
   "name": "wegweiser",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Wegweiser — guia do sonho alemão (PWA + app Android com Capacitor). by Riktarov",
   "type": "module",
   "scripts": {

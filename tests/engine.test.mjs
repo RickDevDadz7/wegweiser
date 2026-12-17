@@ -339,3 +339,11 @@ test('base: salário e TI em quase todos os municípios, com fonte', () => {
   const muc = b.rows.find(r => r[0] === '09162000');
   assert.ok(muc[i] > 4500 && muc[j] > 5);
 });
+
+test('setores: toda área tem um setor do Destatis com fonte; TI acima da média', async () => {
+  const st = ler('data/work/setores.json'), fontes = ler('data/sources.json').sources;
+  const { AREAS } = await import('../js/engine/jobs.js');
+  assert.ok(fontes[st.source_id]);
+  for (const id of Object.keys(AREAS)) assert.ok(st.setores[id]?.valor > 2000, `setor de ${id}`);
+  assert.ok(st.setores.ti.valor > st.geral && st.setores.hotelaria.valor < st.geral);
+});

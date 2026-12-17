@@ -228,6 +228,14 @@ views.plano = () => {
     ${p.costs.cobertura ? `<p class="${p.costs.cobertura.sobra < 0 ? 'warnline' : ''}">A comprovação libera ~${eur(p.costs.cobertura.fundosMes)}/mês; seus custos mensais preenchidos somam ${eur(p.costs.cobertura.mensal)} → ${p.costs.cobertura.sobra >= 0 ? 'sobra' : 'falta'} ${eur(Math.abs(p.costs.cobertura.sobra))}.</p>` : ''}`);
 };
 
+// quanto a área paga perto da média do país (setor parecido, Destatis): contexto, não salário da cidade
+function setorTxt(prof) {
+  const ar = areaOf(prof), st = ar && D.setores?.setores?.[ar.id];
+  if (!st) return '';
+  const d = Math.round((st.valor / D.setores.geral - 1) * 100);
+  return `${esc(ar.l)}${ar.palpite ? ' (palpite)' : ''}: no país, o setor "${esc(st.setor)}" paga em média ${eur(st.valor)}/mês, ${d === 0 ? 'igual à' : `${Math.abs(d)}% ${d > 0 ? 'acima da' : 'abaixo da'}`} média de todos os setores (${eur(D.setores.geral)}). Parte da diferença vem de quanta gente com diploma o setor tem. ${src(D.setores.source_id)}`;
+}
+
 // "quanto guardar e onde morar" em poucas linhas (realista, com a folga que você marcou)
 function respostaDireta(p, f) {
   const r = p.sc.realista, hoje = r.series[0].goal, tem = +f.reserva_brl || 0, falta = Math.max(0, hoje - tem);
@@ -260,7 +268,7 @@ views.plano.after = async () => {
     if (li && sal != null) {
       li.hidden = false;
       $('#salval').textContent = `~${eur(sal)} bruto/mês`;
-      $('#salwhy').innerHTML = `mediana ${esc(t.quem)} no distrito (BBSR/INKAR, dez/2023)${quarto ? ` · menos o quarto (~${eur(quarto)}) sobram ~${eur(sal - quarto)} antes dos impostos` : ''}. Quem está chegando costuma ganhar menos que a mediana.`;
+      $('#salwhy').innerHTML = `mediana ${esc(t.quem)} no distrito (BBSR/INKAR, dez/2023)${quarto ? ` · menos o quarto (~${eur(quarto)}) sobram ~${eur(sal - quarto)} antes dos impostos` : ''}. Quem está chegando costuma ganhar menos que a mediana.${setorTxt(prof) ? `<br>${setorTxt(prof)}` : ''}`;
     }
   }
   if (w && !S.cityChosen) { const m = reasons(best); w.innerHTML = `a que mais combina com você entre as 10.943 cidades: ${m.pros.map(esc).join(', ')}${m.cons.length ? ` · contra: ${m.cons.map(esc).join(', ')}` : ''}`; }
@@ -328,6 +336,7 @@ views.cidade.after = async (ags) => {
         : lin('Aluguel frio médio', c.aluguel_m2 == null ? '<span class="badge warn">dado incompleto</span>' : `${eur(c.aluguel_m2, 2)}/m² · ~${eur(c.aluguel_m2 * 50)} por 50 m²`, fm.aluguel_m2)}
       ${(() => { const ar = areaOf(P), j = ar && jobsFor(c.kreis, ar.id), jm = jobsMeta(); return ar ? lin(`Contratações em ${esc(ar.l)}`, j?.contr == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(j.contr)} em 12 meses no distrito${j.reg != null ? ` · ${nf(j.reg)} na região (30 km)` : ''}${j.parte != null ? ` · ${nf(j.parte * 100, 1)}% dos empregos (Alemanha: ${nf((j.parteNac || 0) * 100, 1)}%)` : ''}`, jm ? { source_id: jm.source_id, retrieved_at: jm.retrieved_at, confidence: 'high' } : null) : ''; })()}
       ${lin('Salário mediano no distrito (bruto/mês)', c.salario_med == null ? '<span class="badge warn">dado incompleto</span>' : `${eur(c.salario_med)} todos · ${c.salario_tec == null ? '—' : eur(c.salario_tec)} com formação técnica · ${c.salario_acad == null ? '—' : eur(c.salario_acad)} com diploma`, fm.salario_med)}
+      ${setorTxt(P || null) ? `<li><span>Sua área no país</span><b class="small">${setorTxt(P)}</b></li>` : ''}
       ${lin('Empregos em TI e ciências', c.ti_pct == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.ti_pct, 1)}% dos empregos do distrito`, fm.ti_pct)}
       ${lin('Desemprego no distrito', c.desemprego == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.desemprego, 1)}% (média do estado: ${nf(b.desemprego_uf?.valores?.[c.uf], 1)}%)`, fm.desemprego)}</ul>
       <p class="small muted">O aluguel do Zensus é a média dos contratos que já existiam em 2022; um contrato novo hoje costuma sair bem mais caro. Use para comparar cidades.</p>`) +
