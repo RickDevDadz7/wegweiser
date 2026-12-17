@@ -1,0 +1,305 @@
+{
+ "schema": "sources/1",
+ "sources": {
+  "destatis-gv": {
+   "name": "Destatis — Gemeindeverzeichnis (GV-ISys), 3º trimestre 2026",
+   "url": "https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/Archiv/GVAuszugQ/AuszugGV3QAktuell.html",
+   "type": "oficial",
+   "license": "uso com citação da fonte (Destatis); conferir os termos no site"
+  },
+  "wikidata": {
+   "name": "Wikidata (consulta SPARQL)",
+   "url": "https://query.wikidata.org/",
+   "type": "aberta",
+   "license": "CC0"
+  },
+  "mig-lebensunterhalt": {
+   "name": "Make it in Germany — Lebensunterhaltssicherung (comprovação financeira), jan/2026",
+   "url": "https://www.make-it-in-germany.com/pdf-lebensunterhaltssicherung",
+   "type": "oficial",
+   "license": "fatos citados com link; texto próprio"
+  },
+  "mig-chancenkarte": {
+   "name": "Make it in Germany — Chancenkarte zur Jobsuche",
+   "url": "https://www.make-it-in-germany.com/de/visum-aufenthalt/chancenkarte/jobsuche",
+   "type": "oficial",
+   "license": "fatos citados com link; texto próprio"
+  },
+  "mig-chancenkarte-unternehmen": {
+   "name": "Make it in Germany — Chancenkarte: contratar quem procura emprego",
+   "url": "https://www.make-it-in-germany.com/de/unternehmen/einreise-beschaeftigung/fachkraefte-inland/chancenkarte",
+   "type": "oficial",
+   "license": "fatos citados com link; texto próprio"
+  },
+  "aufenthg-20a": {
+   "name": "§ 20a AufenthG (Chancenkarte) — gesetze-im-internet.de",
+   "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__20a.html",
+   "type": "lei",
+   "license": "texto legal oficial"
+  },
+  "mig-ausbildung": {
+   "name": "Make it in Germany — Visum zur Berufsausbildung",
+   "url": "https://www.make-it-in-germany.com/de/visum-aufenthalt/arten/berufsausbildung",
+   "type": "oficial",
+   "license": "fatos citados com link; texto próprio"
+  },
+  "mig-studium-arbeit": {
+   "name": "Make it in Germany — Arbeiten während des Studiums",
+   "url": "https://www.make-it-in-germany.com/de/studium-ausbildung/studieren-in-deutschland/arbeit",
+   "type": "oficial",
+   "license": "fatos citados com link; texto próprio"
+  },
+  "mig-studieren": {
+   "name": "Make it in Germany — Visum zum Studium",
+   "url": "https://www.make-it-in-germany.com/de/visum-aufenthalt/arten/studieren",
+   "type": "oficial",
+   "license": "fatos citados com link; texto próprio"
+  },
+  "banz-bluecard-2026": {
+   "name": "Bundesanzeiger BAnz AT 18.12.2025 B3 — limites salariais da Blaue Karte EU 2026",
+   "url": "https://www.bundesanzeiger.de/pub/publication/REViP4bN6jVdpGxPaiQ/content/REViP4bN6jVdpGxPaiQ/BAnz%20AT%2018.12.2025%20B3.pdf",
+   "type": "oficial",
+   "license": "publicação oficial"
+  },
+  "berlin-niederlassung-bluecard": {
+   "name": "Service Berlin — Niederlassungserlaubnis mit Blauer Karte EU",
+   "url": "https://service.berlin.de/dienstleistung/326556/",
+   "type": "oficial",
+   "license": "fatos citados com link"
+  },
+  "breg-mindestlohn": {
+   "name": "Bundesregierung — Mindestlohn 2026",
+   "url": "https://www.bundesregierung.de/breg-de/aktuelles/mindestlohn-steigt-2391010",
+   "type": "oficial",
+   "license": "fatos citados com link"
+  },
+  "breg-dticket": {
+   "name": "Bundesregierung — Fragen und Antworten zum Deutschlandticket",
+   "url": "https://www.bundesregierung.de/breg-de/themen/klimaschutz/deutschlandticket-2134074",
+   "type": "oficial",
+   "license": "fatos citados com link"
+  },
+  "bayern-dticket-2027": {
+   "name": "Bayerisches Staatsministerium — Preisanpassung Deutschlandticket (30/09/2026)",
+   "url": "https://www.stmb.bayern.de/med/pressemitteilungen/pressearchiv/2026/115/index.php",
+   "type": "oficial",
+   "license": "fatos citados com link"
+  },
+  "rundfunk": {
+   "name": "rundfunkbeitrag.de (valor confirmado por imprensa: Nordkurier, Finanztip)",
+   "url": "https://www.rundfunkbeitrag.de/",
+   "type": "oficial + imprensa",
+   "license": "fatos citados com link"
+  },
+  "tk-studierende": {
+   "name": "Techniker Krankenkasse — Beitrag für Studierende 2026",
+   "url": "https://www.tk.de/techniker/versicherung/tk-leistungen/beitraege/beitraege-fuer-studierende-2007468",
+   "type": "seguradora pública (GKV)",
+   "license": "fatos citados com link"
+  },
+  "bgb-551": {
+   "name": "§ 551 BGB (Mietsicherheit / Kaution) — gesetze-im-internet.de",
+   "url": "https://www.gesetze-im-internet.de/bgb/__551.html",
+   "type": "lei",
+   "license": "texto legal oficial"
+  },
+  "bmg-17": {
+   "name": "§ 17 BMG (Anmeldung) — gesetze-im-internet.de",
+   "url": "https://www.gesetze-im-internet.de/bmg/__17.html",
+   "type": "lei",
+   "license": "texto legal oficial"
+  },
+  "diplo-sofia-gebuehren": {
+   "name": "Embaixada da Alemanha (Sofia) — Merkblatt Visagebühren",
+   "url": "https://sofia.diplo.de/blob/2678014/3208cc312339ebbf2fe5bb5024183766/merkblatt-visagebuehren-barrierefrei-data.pdf",
+   "type": "oficial",
+   "license": "fatos citados com link"
+  },
+  "brasil-diplo": {
+   "name": "Representações da Alemanha no Brasil (brasil.diplo.de)",
+   "url": "https://brasil.diplo.de/",
+   "type": "oficial",
+   "license": "fatos citados com link"
+  },
+  "aa-vertretungen-brasilien": {
+   "name": "Auswärtiges Amt — Deutsche Auslandsvertretungen in Brasilien",
+   "url": "https://www.auswaertiges-amt.de/de/service/laender/brasilien-node/brasilien-201096",
+   "type": "oficial",
+   "license": "fatos citados com link"
+  },
+  "goethe-studienkolleg-br": {
+   "name": "Goethe-Institut Brasil — Studienkolleg",
+   "url": "https://www.goethe.de/ins/br/pt/spr/led/stu/kol.html",
+   "type": "instituição oficial de cultura",
+   "license": "fatos citados com link"
+  },
+  "wg-gesucht-ws2627": {
+   "name": "WG-Gesucht.de + Moses Mendelssohn Institut — custos de moradia estudantil, inverno 2026/27",
+   "url": "https://www.wg-gesucht.de/presse/studentische-wohnkosten/wintersemester-2026-2027-wg-zimmer-mieten",
+   "type": "estudo de mercado (anúncios)",
+   "license": "fatos citados com link"
+  },
+  "empirica-ws2026": {
+   "name": "empirica — WG-Mieten Wintersemester 2026 (só referência: dados pagos e protegidos)",
+   "url": "https://www.empirica-institut.de/assets/content/Downloads/News/preisspiegel-wg-mieten-winter-2026.pdf",
+   "type": "estudo de mercado (pago)",
+   "license": "proibida redistribuição da tabela; só conferência"
+  },
+  "vdiv-zensus": {
+   "name": "VDIV — Zensus 2022 (aluguel médio por m² nas grandes cidades)",
+   "url": "https://vdiv.de/publikationen/magazine/detail/zensus-2022",
+   "type": "imprensa especializada citando o Zensus 2022",
+   "license": "fatos citados com link"
+  },
+  "ecb-frankfurter": {
+   "name": "Taxas de referência do BCE via api.frankfurter.dev",
+   "url": "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=BRL",
+   "type": "aberta (BCE)",
+   "license": "dados públicos do BCE"
+  },
+  "wegweiser": {
+   "name": "Cálculo do próprio Wegweiser",
+   "url": "docs/METHODOLOGY.md",
+   "type": "cálculo",
+   "license": "MIT"
+  },
+  "voce": {
+   "name": "Valor informado por você",
+   "url": "",
+   "type": "usuário",
+   "license": "local"
+  },
+  "brasil-diplo-wh": {
+   "name": "Embaixada da Alemanha no Brasil — Working Holiday",
+   "url": "https://brasil.diplo.de/br-pt/servicos/visto/workingholiday/2571268",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "aa-working-holiday": {
+   "name": "Auswärtiges Amt — programa Working Holiday (lista de países)",
+   "url": "https://zagreb.diplo.de/hr-de/service/05-visaeinreise/working-holiday-2132214",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "muenchen-aupair": {
+   "name": "Stadt München — Aufenthaltserlaubnis Au-pair",
+   "url": "https://stadt.muenchen.de/service/info/aufenthaltserlaubnis-aupair/1082963/",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "diplo-aupair-merkblatt": {
+   "name": "Auswärtiges Amt — Merkblatt Au-pair (§ 12 BeschV)",
+   "url": "https://jakarta.diplo.de/resource/blob/1891404/13e111cf90711b0009f708b79f520261/merkblatt-au-pair-19c-aufenthg-12-beschv-data.pdf",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "mig-spracherwerb": {
+   "name": "Make it in Germany — Visum zum Spracherwerb",
+   "url": "https://www.make-it-in-germany.com/de/visum-aufenthalt/arten/weitere/spracherwerb",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "mig-studienplatzsuche": {
+   "name": "Make it in Germany — Visum zur Studienplatzsuche (PDF)",
+   "url": "https://www.make-it-in-germany.com/fileadmin/1_Rebrush_2022/a_Fachkraefte/PDF-Dateien/3_Visum_u_Aufenthalt/Visagrafik_DE/Visum_Studienplatzsuche_DE.pdf",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "mig-ausbildungsplatzsuche": {
+   "name": "Make it in Germany — Visum zur Ausbildungsplatzsuche (PDF, jan/2026)",
+   "url": "https://www.make-it-in-germany.com/fileadmin/1_Rebrush_2022/a_Fachkraefte/PDF-Dateien/3_Visum_u_Aufenthalt/Visagrafik_DE/Visum_Ausbildungsplatzsuche_DE.pdf",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "mig-fachkraefte": {
+   "name": "Make it in Germany — Visum zum Arbeiten für Fachkräfte",
+   "url": "https://www.make-it-in-germany.com/de/visum/arten/arbeiten-fachkraefte/",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "mig-berufserfahrene": {
+   "name": "Make it in Germany — Visum für Berufserfahrene",
+   "url": "https://www.make-it-in-germany.com/de/visum-aufenthalt/arten/visum-berufserfahrene",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "mig-berufserfahrene-en": {
+   "name": "Make it in Germany — Visa for professionally experienced workers",
+   "url": "https://make-it-in-germany.com/en/visa-residence/types/visa-professionally-experienced-workers",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "mig-it-drittstaaten": {
+   "name": "Make it in Germany — Visaoptionen IT aus Drittstaaten (PDF, jan/2026)",
+   "url": "https://www.make-it-in-germany.com/pdf-visaoptionen-it-drittstaaten",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "mig-anerkennungspartnerschaft": {
+   "name": "Make it in Germany — Visum zur Anerkennungspartnerschaft",
+   "url": "https://www.make-it-in-germany.com/de/visum-aufenthalt/arten/visum-anerkennungspartnerschaft",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "dresden-anerkennungspartnerschaft": {
+   "name": "Stadt Dresden — Anerkennungspartnerschaft",
+   "url": "https://www.dresden.de/de/rathaus/dienstleistungen/abh/ba/anerkennungspartnerschaft.php",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "mig-selbststaendigkeit": {
+   "name": "Make it in Germany — Visum zur Selbständigkeit",
+   "url": "https://www.make-it-in-germany.com/de/visum-aufenthalt/arten/weitere/selbststaendigkeit",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "aufenthg-21": {
+   "name": "§ 21 AufenthG — Selbständige Tätigkeit",
+   "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__21.html",
+   "type": "lei",
+   "license": "texto legal oficial"
+  },
+  "aufenthg-19e": {
+   "name": "§ 19e AufenthG — Europäischer Freiwilligendienst",
+   "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__19e.html",
+   "type": "lei",
+   "license": "texto legal oficial"
+  },
+  "muenchen-freiwilligendienst": {
+   "name": "Stadt München — Aufenthaltserlaubnis Freiwilligendienst",
+   "url": "https://stadt.muenchen.de/service/info/auslanderbehorde/1087852/",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "aufenthg-18d": {
+   "name": "§ 18d AufenthG — Forschung",
+   "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__18d.html",
+   "type": "lei",
+   "license": "texto legal oficial"
+  },
+  "mig-ehegatten": {
+   "name": "Make it in Germany — Ehegattennachzug zu Nicht-EU-Bürger",
+   "url": "https://www.make-it-in-germany.com/de/visum-anerkennung/familiennachzug/ehegattennachzug-nicht-eu-buerger",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "bva-staatsangehoerigkeit": {
+   "name": "Bundesverwaltungsamt — Staatsangehörigkeit (Feststellung)",
+   "url": "https://www.bva.bund.de/SharedDocs/Aufgaben/DE/S/staatsangehoerigkeit.html",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "bverwg-1c2820": {
+   "name": "BVerwG, Urteil 1 C 28.20 (descendentes em Brasil)",
+   "url": "https://www.bverwg.de/de/300321U1C28.20.0",
+   "type": "oficial",
+   "license": "citação com link; conferir termos"
+  },
+  "freizuegg-2": {
+   "name": "§ 2 FreizügG/EU — direito de livre circulação",
+   "url": "https://www.gesetze-im-internet.de/freizgg_eu_2004/__2.html",
+   "type": "lei",
+   "license": "texto legal oficial"
+  }
+ }
+}

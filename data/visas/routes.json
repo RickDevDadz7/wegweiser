@@ -1,0 +1,1499 @@
+{
+ "schema": "visa-routes/1",
+ "disclaimer": "Isto não é aconselhamento jurídico nem migratório. O app compara seu perfil com requisitos publicados e diz 'atende', 'falta' ou 'incerto'. Quem decide é o consulado e a Ausländerbehörde (autoridade de estrangeiros). Confira sempre na fonte.",
+ "routes": [
+  {
+   "id": "chancenkarte",
+   "name": "Chancenkarte (cartão de oportunidade)",
+   "summary": "Visto para ir procurar emprego na Alemanha por até 12 meses, podendo trabalhar meio período enquanto procura.",
+   "funds_ref": "fundos_busca_mes",
+   "duration": {
+    "value": 12,
+    "unit": "meses (máximo)",
+    "source_id": "mig-chancenkarte-unternehmen",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Trabalho paralelo de até 20 h/semana em média, sem autorização da Bundesagentur für Arbeit (agência federal de emprego); experiências de teste (Probebeschäftigung) de até 2 semanas por empresa. Para mais de 20 h é preciso trocar de visto.",
+    "source_id": "mig-chancenkarte-unternehmen",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "formacao",
+     "text": "Formação concluída: técnica (reconhecida pelo Estado no Brasil) ou superior",
+     "check": {
+      "field": "formacao",
+      "op": "in",
+      "value": [
+       "tecnico",
+       "superior"
+      ]
+     },
+     "source_id": "mig-chancenkarte"
+    },
+    {
+     "id": "idioma",
+     "text": "Alemão A1 ou inglês B2 (com certificado)",
+     "check": {
+      "any": [
+       {
+        "field": "alemao",
+        "op": ">=",
+        "value": "A1"
+       },
+       {
+        "field": "ingles",
+        "op": ">=",
+        "value": "B2"
+       }
+      ]
+     },
+     "source_id": "mig-chancenkarte"
+    },
+    {
+     "id": "pontos",
+     "text": "6 pontos no sistema de pontos OU formação totalmente reconhecida na Alemanha",
+     "check": {
+      "calc": "pontos_chancenkarte",
+      "min": 6
+     },
+     "source_id": "mig-chancenkarte"
+    },
+    {
+     "id": "fundos",
+     "text": "Dinheiro para se manter (1.091 €/mês em 2026, normalmente em Sperrkonto)",
+     "check": {
+      "calc": "fundos",
+      "ref": "fundos_busca_mes"
+     },
+     "source_id": "mig-chancenkarte"
+    }
+   ],
+   "points": {
+    "source_id": "mig-chancenkarte",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true,
+    "notes": "Só os critérios conferidos estão aqui. Existem outros (idade, estadias anteriores na Alemanha, profissão em falta etc.): veja a tabela completa na fonte.",
+    "items": [
+     {
+      "text": "Reconhecimento parcial da formação",
+      "points": 4,
+      "check": {
+       "field": "reconhecido",
+       "op": "==",
+       "value": "parcial"
+      }
+     },
+     {
+      "text": "Alemão B2 ou mais",
+      "points": 3,
+      "check": {
+       "field": "alemao",
+       "op": ">=",
+       "value": "B2"
+      }
+     },
+     {
+      "text": "Alemão B1",
+      "points": 2,
+      "check": {
+       "field": "alemao",
+       "op": "==",
+       "value": "B1"
+      }
+     },
+     {
+      "text": "2+ anos de experiência nos últimos 5 anos",
+      "points": 2,
+      "check": {
+       "field": "experiencia_anos",
+       "op": ">=",
+       "value": 2
+      }
+     },
+     {
+      "text": "Parceiro(a) também cumpre os requisitos",
+      "points": 1,
+      "check": {
+       "field": "parceiro_elegivel",
+       "op": "==",
+       "value": true
+      }
+     }
+    ]
+   },
+   "next_status": [
+    {
+     "text": "Achou emprego qualificado → troca para autorização de trabalho (Fachkraft ou Blaue Karte).",
+     "source_id": "mig-chancenkarte-unternehmen"
+    },
+    {
+     "text": "Existe uma Chancenkarte de continuação (Folge-Chancenkarte) com emprego qualificado e aprovação da Bundesagentur für Arbeit.",
+     "source_id": "aufenthg-20a"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Diploma/certificado de formação + histórico",
+    "Certificado de idioma",
+    "Comprovação financeira (Sperrkonto)",
+    "Seguro-saúde para o período",
+    "Currículo (Lebenslauf)",
+    "Comprovantes de experiência"
+   ],
+   "links": [
+    "mig-chancenkarte",
+    "aufenthg-20a",
+    "brasil-diplo"
+   ],
+   "cat": "busca"
+  },
+  {
+   "id": "workingholiday",
+   "cat": "temporaria",
+   "name": "Working Holiday (férias com trabalho)",
+   "summary": "Um ano na Alemanha para conhecer o país, podendo trabalhar em empregos temporários para ajudar nas despesas. Para brasileiros de 18 a 30 anos, uma vez só na vida.",
+   "funds_ref": "fundos_wh_mes",
+   "funds_months": 4,
+   "duration": {
+    "value": 12,
+    "unit": "meses (máximo)",
+    "source_id": "brasil-diplo-wh",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Empregos temporários (Ferienjobs) são permitidos; trabalhar como autônomo não. O objetivo principal tem que ser a viagem. Cota total: no máximo 1.000 vistos por ano para todo o Brasil.",
+    "source_id": "brasil-diplo-wh",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "idade",
+     "text": "Ter de 18 a 30 anos no pedido",
+     "check": {
+      "all": [
+       {
+        "field": "idade",
+        "op": ">=",
+        "value": 18
+       },
+       {
+        "field": "idade",
+        "op": "<=",
+        "value": 30
+       }
+      ]
+     },
+     "source_id": "brasil-diplo-wh"
+    },
+    {
+     "id": "primeira",
+     "text": "Nunca ter participado do Working Holiday na Alemanha",
+     "check": {
+      "field": "wh_usado",
+      "op": "==",
+      "value": false
+     },
+     "source_id": "aa-working-holiday"
+    },
+    {
+     "id": "fundos",
+     "text": "600 €/mês para os 4 primeiros meses (2.400 €) em Sperrkonto ou Verpflichtungserklärung",
+     "check": {
+      "calc": "fundos",
+      "ref": "fundos_wh_mes",
+      "meses": 4
+     },
+     "source_id": "brasil-diplo-wh"
+    },
+    {
+     "id": "volta",
+     "text": "Passagem de volta (ou dinheiro para comprá-la)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "brasil-diplo-wh"
+    },
+    {
+     "id": "seguro",
+     "text": "Seguro-saúde para a estadia toda (cobertura mínima de 30.000 €)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "aa-working-holiday"
+    },
+    {
+     "id": "consulado",
+     "text": "Pedir no consulado alemão da região onde você mora no Brasil (com agendamento)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "brasil-diplo-wh"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "É um programa de 1 vez só e de até 12 meses. Se dá para trocar para outro visto sem sair da Alemanha: dado incompleto — pergunte à Ausländerbehörde.",
+     "source_id": "aa-working-holiday"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Formulário do visto",
+    "Comprovação de 2.400 € (Sperrkonto ou Verpflichtungserklärung)",
+    "Passagem de volta ou dinheiro para ela",
+    "Seguro-saúde (mín. 30.000 €)",
+    "Comprovante de residência na área do consulado"
+   ],
+   "links": [
+    "brasil-diplo-wh",
+    "aa-working-holiday"
+   ]
+  },
+  {
+   "id": "studienplatzsuche",
+   "cat": "busca",
+   "name": "Procurar vaga na universidade",
+   "summary": "Visto para ir à Alemanha procurar e se candidatar a uma vaga de faculdade. Achou a vaga → pede o visto de estudo lá mesmo.",
+   "funds_ref": null,
+   "duration": {
+    "value": 9,
+    "unit": "meses (máximo)",
+    "source_id": "mig-studienplatzsuche",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Regras de trabalho nesta fase: dado incompleto — confira na fonte.",
+    "source_id": "mig-studienplatzsuche",
+    "retrieved_at": "2026-12-17",
+    "confidence": "low",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "acesso",
+     "text": "Diploma que dá acesso à faculdade alemã (ou ao Studienkolleg)",
+     "check": {
+      "manual": true,
+      "hint": {
+       "field": "formacao",
+       "op": "in",
+       "value": [
+        "medio",
+        "tecnico",
+        "cursando_superior",
+        "superior"
+       ]
+      }
+     },
+     "source_id": "mig-studienplatzsuche"
+    },
+    {
+     "id": "fundos",
+     "text": "Comprovar sustento (valor exigido: confira na fonte)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "mig-studienplatzsuche"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Conseguiu a vaga → visto de estudo (§ 16b AufenthG) na Ausländerbehörde.",
+     "source_id": "mig-studienplatzsuche"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Diploma e histórico traduzidos",
+    "Comprovação de sustento",
+    "Seguro-saúde"
+   ],
+   "links": [
+    "mig-studienplatzsuche"
+   ]
+  },
+  {
+   "id": "ausbildungsplatzsuche",
+   "cat": "busca",
+   "name": "Procurar vaga de Ausbildung",
+   "summary": "Visto para ir procurar uma vaga de Ausbildung (formação paga) lá dentro, fazendo entrevistas pessoalmente.",
+   "funds_ref": "fundos_ausbildungssuche_mes",
+   "duration": {
+    "value": 9,
+    "unit": "meses (máximo)",
+    "source_id": "mig-ausbildungsplatzsuche",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Pode trabalhar até 20 h/semana enquanto procura.",
+    "source_id": "mig-ausbildungsplatzsuche",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "idade",
+     "text": "Ter até 35 anos",
+     "check": {
+      "field": "idade",
+      "op": "<=",
+      "value": 35
+     },
+     "source_id": "mig-ausbildungsplatzsuche"
+    },
+    {
+     "id": "alemao",
+     "text": "Alemão B1",
+     "check": {
+      "field": "alemao",
+      "op": ">=",
+      "value": "B1"
+     },
+     "source_id": "mig-ausbildungsplatzsuche"
+    },
+    {
+     "id": "escola",
+     "text": "Certificado escolar que dá acesso à faculdade no Brasil ou na Alemanha (confira na fonte)",
+     "check": {
+      "manual": true,
+      "hint": {
+       "field": "formacao",
+       "op": "in",
+       "value": [
+        "medio",
+        "tecnico",
+        "cursando_superior",
+        "superior"
+       ]
+      }
+     },
+     "source_id": "mig-ausbildungsplatzsuche"
+    },
+    {
+     "id": "fundos",
+     "text": "1.091 €/mês (2026) em Sperrkonto ou Verpflichtungserklärung",
+     "check": {
+      "calc": "fundos",
+      "ref": "fundos_ausbildungssuche_mes",
+      "meses": 9
+     },
+     "source_id": "mig-ausbildungsplatzsuche"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Assinou contrato de Ausbildung → visto/autorização de Ausbildung.",
+     "source_id": "mig-ausbildungsplatzsuche"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Certificado de alemão B1",
+    "Certificado escolar + tradução",
+    "Sperrkonto",
+    "Seguro-saúde",
+    "Currículo em alemão"
+   ],
+   "links": [
+    "mig-ausbildungsplatzsuche",
+    "mig-ausbildung"
+   ],
+   "funds_months": 9
+  },
+  {
+   "id": "estudo",
+   "name": "Estudo (Studienkolleg → universidade)",
+   "summary": "Com o ensino médio brasileiro, o caminho comum é passar no exame de entrada de um Studienkolleg (curso preparatório de 6 a 12 meses) e depois entrar na faculdade.",
+   "funds_ref": "fundos_estudo_mes",
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "depende do curso",
+    "source_id": "goethe-studienkolleg-br",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium"
+   },
+   "work": {
+    "text": "Até 140 dias inteiros ou 280 meios-dias por ano (ou 20 h/semana nas aulas). Freelancer não é permitido.",
+    "source_id": "mig-studium-arbeit",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "medio",
+     "text": "Ensino médio concluído (certificado + histórico dos 3 anos, traduzidos)",
+     "check": {
+      "field": "formacao",
+      "op": "in",
+      "value": [
+       "medio",
+       "tecnico",
+       "superior",
+       "cursando_superior"
+      ]
+     },
+     "source_id": "goethe-studienkolleg-br"
+    },
+    {
+     "id": "acesso",
+     "text": "Saber se seu diploma dá acesso direto ou exige Studienkolleg (anabin / uni-assist)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "goethe-studienkolleg-br"
+    },
+    {
+     "id": "alemao",
+     "text": "Alemão no nível que o Studienkolleg pede no exame de entrada (cada um define o seu)",
+     "check": {
+      "manual": true,
+      "hint": {
+       "field": "alemao",
+       "op": ">=",
+       "value": "B1"
+      }
+     },
+     "source_id": "goethe-studienkolleg-br"
+    },
+    {
+     "id": "fundos",
+     "text": "Dinheiro para se manter (992 €/mês para estudo em 2026; para Studienkolleg pode ser 1.091 €)",
+     "check": {
+      "calc": "fundos",
+      "ref": "fundos_estudo_mes"
+     },
+     "source_id": "mig-lebensunterhalt"
+    },
+    {
+     "id": "seguro",
+     "text": "Seguro-saúde (público de estudante depois da matrícula)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "tk-studierende"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Formou → permissão para procurar emprego e trocar para trabalho qualificado (confira o prazo atual na fonte).",
+     "source_id": "mig-studieren"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Certificado e histórico do ensino médio + tradução juramentada",
+    "Aprovação no exame do Studienkolleg (ou carta de admissão)",
+    "Certificado de alemão",
+    "Sperrkonto",
+    "Seguro-saúde"
+   ],
+   "links": [
+    "goethe-studienkolleg-br",
+    "mig-studieren",
+    "mig-studium-arbeit"
+   ],
+   "cat": "estudo"
+  },
+  {
+   "id": "ausbildung",
+   "name": "Ausbildung (formação profissional paga)",
+   "summary": "Curso técnico alemão de 2 a 3 anos, quase sempre dentro de uma empresa que paga salário. Bom caminho para quem não tem diploma reconhecido.",
+   "funds_ref": "ausbildung_escolar_mes",
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "depende da profissão",
+    "source_id": "mig-ausbildung",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium"
+   },
+   "work": {
+    "text": "Na Ausbildung em empresa você já trabalha e recebe; para o visto, o salário precisa ser de pelo menos 1.048 € bruto/mês (2026).",
+    "source_id": "mig-ausbildung",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "contrato",
+     "text": "Contrato de Ausbildung assinado com uma empresa (ou vaga numa escola). Sem contrato? Veja a rota 'Procurar vaga de Ausbildung'.",
+     "check": {
+      "manual": true
+     },
+     "source_id": "mig-ausbildung"
+    },
+    {
+     "id": "alemao",
+     "text": "Alemão suficiente para o curso (a empresa/escola define o nível)",
+     "check": {
+      "manual": true,
+      "hint": {
+       "field": "alemao",
+       "op": ">=",
+       "value": "B1"
+      }
+     },
+     "source_id": "mig-ausbildung"
+    },
+    {
+     "id": "fundos",
+     "text": "Sustento comprovado: salário de Ausbildung ≥ 1.048 € bruto/mês, ou 959 €/mês na Ausbildung escolar (2026)",
+     "check": {
+      "calc": "fundos",
+      "ref": "ausbildung_escolar_mes"
+     },
+     "source_id": "mig-ausbildung"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Terminou a Ausbildung → pode ficar para trabalhar como profissional qualificado (Fachkraft) na área. Confira as condições na fonte.",
+     "source_id": "mig-ausbildung"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Contrato de Ausbildung",
+    "Certificado de alemão",
+    "Certificado escolar + tradução",
+    "Comprovação financeira se precisar"
+   ],
+   "links": [
+    "mig-ausbildung",
+    "mig-lebensunterhalt"
+   ],
+   "cat": "estudo"
+  },
+  {
+   "id": "sprachkurs",
+   "cat": "estudo",
+   "name": "Curso de alemão na Alemanha",
+   "summary": "Visto para fazer um curso intensivo de alemão lá dentro. Serve para quem quer chegar ao nível pedido por Ausbildung, estudo ou emprego.",
+   "funds_ref": "fundos_sprachkurs_mes",
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "conforme o curso",
+    "source_id": "mig-spracherwerb",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Regras de trabalho durante o curso: dado incompleto — confira na fonte antes de contar com renda lá.",
+    "source_id": "mig-spracherwerb",
+    "retrieved_at": "2026-12-17",
+    "confidence": "low",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "curso",
+     "text": "Matrícula num curso intensivo de pelo menos 18 h/semana (curso de integração não vale) e prova de pagamento",
+     "check": {
+      "manual": true
+     },
+     "source_id": "mig-spracherwerb"
+    },
+    {
+     "id": "fundos",
+     "text": "1.091 €/mês (2026) em Sperrkonto ou Verpflichtungserklärung",
+     "check": {
+      "calc": "fundos",
+      "ref": "fundos_sprachkurs_mes"
+     },
+     "source_id": "mig-spracherwerb"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Trocar para outro visto (estudo, Ausbildung, trabalho) depende da Ausländerbehörde: confira antes de planejar a troca.",
+     "source_id": "mig-spracherwerb"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Matrícula no curso intensivo",
+    "Comprovante de pagamento do curso",
+    "Sperrkonto",
+    "Seguro-saúde"
+   ],
+   "links": [
+    "mig-spracherwerb"
+   ]
+  },
+  {
+   "id": "bluecard",
+   "name": "Blaue Karte EU (trabalho qualificado com diploma)",
+   "summary": "Para quem tem diploma superior reconhecido e oferta de emprego com salário alto. Leva mais rápido à residência permanente.",
+   "funds_ref": null,
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "conforme o contrato",
+    "source_id": "banz-bluecard-2026",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium"
+   },
+   "work": {
+    "text": "Trabalho no emprego da oferta. Residência permanente (Niederlassungserlaubnis) após 27 meses com alemão A1, ou 21 meses com B1.",
+    "source_id": "berlin-niederlassung-bluecard",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "diploma",
+     "text": "Diploma superior reconhecido ou comparável ao alemão (anabin / ZAB)",
+     "check": {
+      "all": [
+       {
+        "field": "formacao",
+        "op": "==",
+        "value": "superior"
+       },
+       {
+        "field": "reconhecido",
+        "op": "==",
+        "value": "sim"
+       }
+      ]
+     },
+     "source_id": "banz-bluecard-2026"
+    },
+    {
+     "id": "oferta",
+     "text": "Oferta de emprego com salário ≥ 50.700 €/ano (45.934,20 € em profissões em falta, como TI), valores de 2026",
+     "check": {
+      "manual": true
+     },
+     "source_id": "banz-bluecard-2026"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Niederlassungserlaubnis após 27 meses (A1) ou 21 meses (B1) de trabalho qualificado.",
+     "source_id": "berlin-niederlassung-bluecard"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Diploma + reconhecimento (ZAB)",
+    "Contrato ou oferta de trabalho",
+    "Formulário de descrição do emprego (Erklärung zum Beschäftigungsverhältnis)",
+    "Seguro-saúde"
+   ],
+   "links": [
+    "banz-bluecard-2026",
+    "berlin-niederlassung-bluecard"
+   ],
+   "cat": "trabalho"
+  },
+  {
+   "id": "fachkraft",
+   "cat": "trabalho",
+   "name": "Profissional qualificado (Fachkraft)",
+   "summary": "Para quem tem formação técnica ou superior reconhecida na Alemanha e uma oferta de emprego na área (ou próxima dela).",
+   "funds_ref": null,
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "conforme o contrato",
+    "source_id": "mig-fachkraefte",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Trabalho qualificado no emprego da oferta. Com mais de 45 anos, no primeiro visto, o salário precisa ser de pelo menos 55.770 €/ano (2026) ou ter previdência suficiente.",
+    "source_id": "mig-berufserfahrene-en",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "reconhecido",
+     "text": "Formação (técnica ou superior) reconhecida na Alemanha",
+     "check": {
+      "all": [
+       {
+        "field": "formacao",
+        "op": "in",
+        "value": [
+         "tecnico",
+         "superior"
+        ]
+       },
+       {
+        "field": "reconhecido",
+        "op": "==",
+        "value": "sim"
+       }
+      ]
+     },
+     "source_id": "mig-fachkraefte"
+    },
+    {
+     "id": "oferta",
+     "text": "Oferta de emprego qualificado",
+     "check": {
+      "manual": true
+     },
+     "source_id": "mig-fachkraefte"
+    },
+    {
+     "id": "idade45",
+     "text": "Até 45 anos — ou salário ≥ 55.770 €/ano ou previdência suficiente",
+     "check": {
+      "manual": true,
+      "hint": {
+       "field": "idade",
+       "op": "<=",
+       "value": 45
+      }
+     },
+     "source_id": "mig-berufserfahrene-en"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Depois de alguns anos trabalhando, dá para pedir residência permanente: confira os prazos atuais na fonte.",
+     "source_id": "mig-fachkraefte"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Diploma + reconhecimento",
+    "Oferta/contrato de trabalho",
+    "Erklärung zum Beschäftigungsverhältnis",
+    "Seguro-saúde"
+   ],
+   "links": [
+    "mig-fachkraefte"
+   ]
+  },
+  {
+   "id": "berufserfahrene",
+   "cat": "trabalho",
+   "name": "Profissional experiente (sem reconhecimento na Alemanha)",
+   "summary": "Para quem tem formação reconhecida pelo Estado no Brasil e pelo menos 2 anos de experiência, mesmo sem reconhecimento alemão, em profissão não regulamentada.",
+   "funds_ref": null,
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "conforme o contrato",
+    "source_id": "mig-berufserfahrene",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Trabalho na área da experiência. A Bundesagentur für Arbeit precisa aprovar o emprego. Profissões regulamentadas (ex.: saúde) não entram aqui.",
+    "source_id": "mig-berufserfahrene",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "experiencia",
+     "text": "Pelo menos 2 anos de experiência qualificada na profissão",
+     "check": {
+      "field": "experiencia_anos",
+      "op": ">=",
+      "value": 2
+     },
+     "source_id": "mig-berufserfahrene"
+    },
+    {
+     "id": "formacao",
+     "text": "Formação reconhecida pelo Estado no Brasil (técnica de 2+ anos ou superior) — confira na fonte",
+     "check": {
+      "manual": true,
+      "hint": {
+       "field": "formacao",
+       "op": "in",
+       "value": [
+        "tecnico",
+        "superior"
+       ]
+      }
+     },
+     "source_id": "mig-berufserfahrene"
+    },
+    {
+     "id": "salario",
+     "text": "Oferta com salário ≥ 45.630 €/ano (2026; ≥ 55.770 € com mais de 45 anos) ou empresa com convenção coletiva (Tarif)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "mig-berufserfahrene"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Reconhecimento pode ser feito depois, já trabalhando; confira na fonte.",
+     "source_id": "mig-berufserfahrene"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Diploma/certificado reconhecido no Brasil",
+    "Comprovantes de 2+ anos de experiência",
+    "Contrato de trabalho",
+    "Erklärung zum Beschäftigungsverhältnis"
+   ],
+   "links": [
+    "mig-berufserfahrene",
+    "mig-berufserfahrene-en"
+   ]
+  },
+  {
+   "id": "it_sem_diploma",
+   "cat": "trabalho",
+   "name": "TI sem diploma (pela experiência)",
+   "summary": "Profissionais de TI podem conseguir visto de trabalho pela experiência, sem diploma formal.",
+   "funds_ref": null,
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "conforme o contrato",
+    "source_id": "mig-it-drittstaaten",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Trabalho em TI com aprovação da Bundesagentur für Arbeit. Salário mínimo: as fontes de 2026 divergem — dado incompleto, confira na fonte.",
+    "source_id": "mig-it-drittstaaten",
+    "retrieved_at": "2026-12-17",
+    "confidence": "low",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "experiencia_ti",
+     "text": "Pelo menos 3 anos de experiência em TI (nível de quem tem faculdade) nos últimos 7 anos",
+     "check": {
+      "field": "experiencia_ti",
+      "op": ">=",
+      "value": 3
+     },
+     "source_id": "mig-it-drittstaaten"
+    },
+    {
+     "id": "oferta",
+     "text": "Oferta de emprego em TI com descrição detalhada da vaga e da relevância da sua experiência",
+     "check": {
+      "manual": true
+     },
+     "source_id": "mig-it-drittstaaten"
+    },
+    {
+     "id": "salario",
+     "text": "Salário mínimo anual (valor de 2026: confira na fonte)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "mig-it-drittstaaten"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Também existe a Blaue Karte para TI pela experiência, sem diploma (§ 18g Abs. 2): confira na fonte.",
+     "source_id": "mig-it-drittstaaten"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Comprovantes de 3+ anos em TI (cartas de empresas, contratos)",
+    "Contrato de trabalho",
+    "Descrição da vaga"
+   ],
+   "links": [
+    "mig-it-drittstaaten"
+   ]
+  },
+  {
+   "id": "anerkennungspartnerschaft",
+   "cat": "trabalho",
+   "name": "Parceria de reconhecimento (trabalhar enquanto reconhece)",
+   "summary": "Você já vai trabalhando numa empresa que se compromete a ajudar no reconhecimento do seu diploma, que é feito lá dentro.",
+   "funds_ref": null,
+   "duration": {
+    "value": 36,
+    "unit": "meses (1 ano, renovável até 3)",
+    "source_id": "mig-anerkennungspartnerschaft",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Trabalho qualificado na empresa parceira enquanto corre o reconhecimento.",
+    "source_id": "mig-anerkennungspartnerschaft",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "formacao",
+     "text": "Formação de pelo menos 2 anos (técnica) ou superior, reconhecida no Brasil",
+     "check": {
+      "field": "formacao",
+      "op": "in",
+      "value": [
+       "tecnico",
+       "superior"
+      ]
+     },
+     "source_id": "mig-anerkennungspartnerschaft"
+    },
+    {
+     "id": "alemao",
+     "text": "Alemão A2 (muitas qualificações pedem B1)",
+     "check": {
+      "field": "alemao",
+      "op": ">=",
+      "value": "A2"
+     },
+     "source_id": "mig-anerkennungspartnerschaft"
+    },
+    {
+     "id": "contrato",
+     "text": "Contrato de trabalho com empresa que assume o reconhecimento",
+     "check": {
+      "manual": true
+     },
+     "source_id": "mig-anerkennungspartnerschaft"
+    },
+    {
+     "id": "sustento",
+     "text": "Sustento e seguro-saúde comprovados (valores: confira na fonte)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "dresden-anerkennungspartnerschaft"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Reconhecimento concluído → visto de Fachkraft ou Blaue Karte.",
+     "source_id": "mig-anerkennungspartnerschaft"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Diploma + histórico traduzidos",
+    "Certificado de alemão A2+",
+    "Contrato de trabalho",
+    "Pedido de reconhecimento"
+   ],
+   "links": [
+    "mig-anerkennungspartnerschaft",
+    "dresden-anerkennungspartnerschaft"
+   ]
+  },
+  {
+   "id": "forschung",
+   "cat": "trabalho",
+   "name": "Pesquisa (pesquisador)",
+   "summary": "Para pesquisadores com acordo de recepção (Aufnahmevereinbarung) de uma instituição de pesquisa reconhecida na Alemanha.",
+   "funds_ref": null,
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "conforme o projeto",
+    "source_id": "aufenthg-18d",
+    "retrieved_at": "2026-12-17",
+    "confidence": "low",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Pesquisa no projeto acordado e atividades de ensino ligadas a ele; detalhes na lei.",
+    "source_id": "aufenthg-18d",
+    "retrieved_at": "2026-12-17",
+    "confidence": "low",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "acordo",
+     "text": "Acordo de recepção com instituição de pesquisa reconhecida",
+     "check": {
+      "manual": true,
+      "hint": {
+       "field": "formacao",
+       "op": "==",
+       "value": "superior"
+      }
+     },
+     "source_id": "aufenthg-18d"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Confira na lei e com a instituição as opções depois do projeto.",
+     "source_id": "aufenthg-18d"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Acordo de recepção (Aufnahmevereinbarung)",
+    "Diplomas",
+    "Seguro-saúde"
+   ],
+   "links": [
+    "aufenthg-18d"
+   ]
+  },
+  {
+   "id": "aupair",
+   "cat": "temporaria",
+   "name": "Au-pair (morar com uma família alemã)",
+   "summary": "Você mora com uma família que tem crianças, ajuda a cuidar delas e recebe casa, comida e mesada. Bom para aprender alemão de verdade.",
+   "funds_ref": null,
+   "duration": {
+    "value": 12,
+    "unit": "meses (mín. 6, máx. 12)",
+    "source_id": "muenchen-aupair",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Só o trabalho de au-pair na família (mesada mínima de 280 €/mês paga pela família, 2026). A família precisa ter filhos menores de 18 anos e não pode ser parente seu.",
+    "source_id": "diplo-aupair-merkblatt",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "idade",
+     "text": "Ter de 18 a 26 anos no pedido",
+     "check": {
+      "all": [
+       {
+        "field": "idade",
+        "op": ">=",
+        "value": 18
+       },
+       {
+        "field": "idade",
+        "op": "<=",
+        "value": 26
+       }
+      ]
+     },
+     "source_id": "muenchen-aupair"
+    },
+    {
+     "id": "alemao",
+     "text": "Alemão básico (A1) com certificado",
+     "check": {
+      "field": "alemao",
+      "op": ">=",
+      "value": "A1"
+     },
+     "source_id": "muenchen-aupair"
+    },
+    {
+     "id": "familia",
+     "text": "Família anfitriã com contrato no modelo da Bundesagentur für Arbeit",
+     "check": {
+      "manual": true
+     },
+     "source_id": "diplo-aupair-merkblatt"
+    },
+    {
+     "id": "seguro",
+     "text": "Seguro-saúde válido em todo o espaço Schengen",
+     "check": {
+      "manual": true
+     },
+     "source_id": "diplo-aupair-merkblatt"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Muita gente usa o ano de au-pair para chegar ao B1/B2 e depois pedir Ausbildung ou estudo. A troca de visto depende da Ausländerbehörde: confira.",
+     "source_id": "muenchen-aupair"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Certificado de alemão A1",
+    "Contrato de au-pair (modelo da BA)",
+    "Carta da família",
+    "Seguro-saúde Schengen"
+   ],
+   "links": [
+    "muenchen-aupair",
+    "diplo-aupair-merkblatt"
+   ]
+  },
+  {
+   "id": "freiwilligendienst",
+   "cat": "temporaria",
+   "name": "Trabalho voluntário (BFD / Corpo Europeu de Solidariedade)",
+   "summary": "Um ano de voluntariado social, ambiental ou cultural numa organização alemã, normalmente com moradia e uma pequena ajuda de custo.",
+   "funds_ref": null,
+   "duration": {
+    "value": 12,
+    "unit": "meses (no europeu, até)",
+    "source_id": "aufenthg-19e",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Só o serviço voluntário. No programa europeu (§ 19e), a idade é de 17 a 30 anos e o país precisa ser parceiro do Erasmus+.",
+    "source_id": "aufenthg-19e",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "vaga",
+     "text": "Vaga aceita numa organização de voluntariado (BFD ou programa europeu)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "muenchen-freiwilligendienst"
+    },
+    {
+     "id": "idade",
+     "text": "No programa europeu: 17 a 30 anos",
+     "check": {
+      "all": [
+       {
+        "field": "idade",
+        "op": ">=",
+        "value": 17
+       },
+       {
+        "field": "idade",
+        "op": "<=",
+        "value": 30
+       }
+      ]
+     },
+     "source_id": "aufenthg-19e"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "No voluntariado europeu (§ 19e) não há proibição de trocar de objetivo: pode pedir estudo ou trabalho depois.",
+     "source_id": "aufenthg-19e"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Contrato/carta da organização",
+    "Carta de motivação",
+    "Seguro-saúde"
+   ],
+   "links": [
+    "muenchen-freiwilligendienst",
+    "aufenthg-19e"
+   ]
+  },
+  {
+   "id": "selbststaendig",
+   "cat": "negocio",
+   "name": "Abrir empresa ou trabalhar como autônomo",
+   "summary": "Para quem quer abrir um negócio na Alemanha ou trabalhar como freelancer em profissão liberal (TI, design, ensino…).",
+   "funds_ref": null,
+   "duration": {
+    "value": 36,
+    "unit": "meses (no 1º visto, até)",
+    "source_id": "mig-selbststaendigkeit",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Trabalho no próprio negócio ou como freelancer. Com mais de 45 anos, precisa provar previdência suficiente.",
+    "source_id": "mig-selbststaendigkeit",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "plano",
+     "text": "Plano de negócio que mostre interesse econômico ou necessidade regional (empresa) — ou clientes/projetos (freelancer)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "mig-selbststaendigkeit"
+    },
+    {
+     "id": "capital",
+     "text": "Dinheiro para financiar o projeto",
+     "check": {
+      "manual": true
+     },
+     "source_id": "mig-selbststaendigkeit"
+    },
+    {
+     "id": "idade45",
+     "text": "Até 45 anos — ou previdência suficiente",
+     "check": {
+      "manual": true,
+      "hint": {
+       "field": "idade",
+       "op": "<=",
+       "value": 45
+      }
+     },
+     "source_id": "mig-selbststaendigkeit"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Negócio dando certo → residência permanente mais cedo: confira na lei.",
+     "source_id": "aufenthg-21"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Plano de negócio",
+    "Previsão financeira",
+    "Comprovante de capital",
+    "Cartas de clientes (freelancer)",
+    "Seguro-saúde"
+   ],
+   "links": [
+    "mig-selbststaendigkeit",
+    "aufenthg-21"
+   ]
+  },
+  {
+   "id": "familia",
+   "cat": "familia",
+   "name": "Reunião familiar (acompanhar cônjuge)",
+   "summary": "Se seu marido ou esposa vai morar (ou já mora) na Alemanha com visto, você pode ir junto.",
+   "funds_ref": null,
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "igual ao visto do cônjuge",
+    "source_id": "mig-ehegatten",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Regras de trabalho do cônjuge que vem junto: confira na fonte.",
+    "source_id": "mig-ehegatten",
+    "retrieved_at": "2026-12-17",
+    "confidence": "low",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "conjuge",
+     "text": "Cônjuge com visto/residência na Alemanha",
+     "check": {
+      "field": "conjuge_na_alemanha",
+      "op": "==",
+      "value": true
+     },
+     "source_id": "mig-ehegatten"
+    },
+    {
+     "id": "idade",
+     "text": "Os dois com pelo menos 18 anos",
+     "check": {
+      "field": "idade",
+      "op": ">=",
+      "value": 18
+     },
+     "source_id": "mig-ehegatten"
+    },
+    {
+     "id": "alemao",
+     "text": "Alemão A1 — dispensado se o cônjuge for Fachkraft ou tiver Blaue Karte",
+     "check": {
+      "field": "alemao",
+      "op": ">=",
+      "value": "A1"
+     },
+     "source_id": "mig-ehegatten"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "A residência acompanha a do cônjuge; confira as regras para ficar por conta própria.",
+     "source_id": "mig-ehegatten"
+    }
+   ],
+   "checklist": [
+    "Passaporte válido",
+    "Certidão de casamento apostilada e traduzida",
+    "Certificado A1 (se não for dispensado)",
+    "Cópia do visto/residência do cônjuge"
+   ],
+   "links": [
+    "mig-ehegatten"
+   ]
+  },
+  {
+   "id": "cidadania_alema",
+   "cat": "familia",
+   "name": "Cidadania alemã por descendência",
+   "summary": "Se um pai, mãe ou antepassado era alemão, você talvez JÁ seja alemão. O Bundesverwaltungsamt confere (Feststellung) e, se sim, emite o documento de cidadania.",
+   "funds_ref": null,
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "processo pode ser longo",
+    "source_id": "bva-staatsangehoerigkeit",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Cidadão alemão não precisa de visto: mora e trabalha livremente na Alemanha e na UE.",
+    "source_id": "bva-staatsangehoerigkeit",
+    "retrieved_at": "2026-12-17",
+    "confidence": "medium",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "ascendencia",
+     "text": "Pai/mãe alemão(ã) no seu nascimento ou antepassado alemão sem perda da cidadania na linha",
+     "check": {
+      "field": "ascendencia_alema",
+      "op": "==",
+      "value": true
+     },
+     "source_id": "bva-staatsangehoerigkeit"
+    },
+    {
+     "id": "documentos",
+     "text": "Documentos da linha familiar (certidões; Anlage V para antepassados nascidos antes de 1914 ou que emigraram)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "bva-staatsangehoerigkeit"
+    },
+    {
+     "id": "caso",
+     "text": "Casos de descendentes no Brasil são decididos caso a caso (há decisão do BVerwG)",
+     "check": {
+      "manual": true
+     },
+     "source_id": "bverwg-1c2820"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Confirmado → passaporte alemão. Para casos difíceis, um advogado de direito de nacionalidade pode ajudar.",
+     "source_id": "bva-staatsangehoerigkeit"
+    }
+   ],
+   "checklist": [
+    "Certidões de nascimento/casamento de toda a linha",
+    "Documentos alemães do antepassado (se houver)",
+    "Formulário F + Anlage V",
+    "Traduções"
+   ],
+   "links": [
+    "bva-staatsangehoerigkeit",
+    "bverwg-1c2820",
+    "brasil-diplo"
+   ]
+  },
+  {
+   "id": "cidadania_ue",
+   "cat": "familia",
+   "name": "Cidadania europeia (italiana, portuguesa…)",
+   "summary": "Com passaporte de um país da União Europeia você não precisa de visto: só se registra na cidade ao chegar.",
+   "funds_ref": null,
+   "duration": {
+    "value": null,
+    "status": "unknown",
+    "unit": "sem limite de visto",
+    "source_id": "freizuegg-2",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "work": {
+    "text": "Livre circulação: pode morar, estudar e trabalhar como cidadão europeu.",
+    "source_id": "freizuegg-2",
+    "retrieved_at": "2026-12-17",
+    "confidence": "high",
+    "verify_before_use": true
+   },
+   "requirements": [
+    {
+     "id": "passaporte",
+     "text": "Cidadania de um país da UE (passaporte ou documento de identidade europeu)",
+     "check": {
+      "field": "cidadania_ue",
+      "op": "==",
+      "value": true
+     },
+     "source_id": "freizuegg-2"
+    }
+   ],
+   "next_status": [
+    {
+     "text": "Com o tempo, direito de residência permanente: confira as regras na lei e na Ausländerbehörde.",
+     "source_id": "freizuegg-2"
+    }
+   ],
+   "checklist": [
+    "Passaporte europeu",
+    "Anmeldung na cidade"
+   ],
+   "links": [
+    "freizuegg-2"
+   ]
+  }
+ ],
+ "long_term": {
+  "text": "Cidadania alemã: as regras mudaram em 2024 e 2025. Ainda não conferimos os prazos atuais em fonte oficial — dado incompleto. Consulte o BAMF.",
+  "value": null,
+  "status": "unknown",
+  "source_id": null,
+  "retrieved_at": "2026-12-17",
+  "confidence": "low"
+ },
+ "categories": {
+  "busca": "Ir procurar (vaga ou emprego)",
+  "estudo": "Estudo e formação",
+  "trabalho": "Trabalho",
+  "temporaria": "Temporárias e intercâmbio",
+  "negocio": "Negócio próprio",
+  "familia": "Família e cidadania"
+ },
+ "not_included": "Não entraram por não valerem para brasileiros ou por falta de fonte conferida: Westbalkanregelung (só cidadãos dos Bálcãs Ocidentais), trabalho sazonal, estágio e outras situações especiais. Pergunte no consulado se o seu caso for diferente."
+}

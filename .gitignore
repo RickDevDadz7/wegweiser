@@ -1,0 +1,16 @@
+# dados pessoais: NUNCA no git
+profile.json
+*.profile.json
+.env
+.env.*
+credentials.json
+# chaves do app
+*.jks
+*.keystore
+# gerados
+node_modules/
+www/
+android/
+scripts/cache/
+wegweiser.apk
+wegweiser-web.zip

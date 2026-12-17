@@ -1,0 +1,19 @@
+// Chave fixa do Wegweiser (vem dos segredos do GitHub WEGWEISER_KS_B64 e WEGWEISER_KS_PASS):
+// assim cada APK novo instala por cima do anterior. Sem segredo, o Gradle usa a chave de teste.
+def ks = System.getenv("WEGWEISER_KS")
+if (ks) {
+    android {
+        signingConfigs {
+            wegweiser {
+                storeFile file(ks)
+                storePassword System.getenv("WEGWEISER_KS_PASS")
+                keyAlias "wegweiser"
+                keyPassword System.getenv("WEGWEISER_KS_PASS")
+            }
+        }
+        buildTypes {
+            debug { signingConfig signingConfigs.wegweiser }
+            release { signingConfig signingConfigs.wegweiser }
+        }
+    }
+}

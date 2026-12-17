@@ -1,0 +1,14 @@
+{
+  "_aviso": "MODELO sem dados reais. Seu perfil fica só no navegador (localStorage) ou num profile.json local, que está no .gitignore.",
+  "version": 1,
+  "pessoal": { "idade": 25, "nacionalidades": ["BR"], "cidadania_ue": false, "estado_civil": "solteiro", "dependentes": 0, "parceiro_elegivel": false, "saude": "", "animais": { "tem": false, "descricao": "" } },
+  "formacao": { "nivel": "tecnico", "curso": "Exemplo: técnico em informática", "conclusao": "2027-06", "reconhecido": "nao_sei", "experiencia_anos": 1, "area": "TI", "portfolio": "" },
+  "idiomas": { "alemao": "nenhum", "alemao_meta": "B1", "ingles": "B2", "certificados": "" },
+  "objetivo": { "rota": "decidindo", "chegada": "2027-10-01", "aceita": "qualquer trabalho no começo" },
+  "financeiro": { "reserva_brl": 3000, "aporte_brl": 1500, "crescimento_pct": 10, "renda_brl": 0, "dividas_brl": 0, "ajuda_familia": "", "risco": "medio", "bolsa": true, "inflacao_pct": 4, "buffer_pct": 10 },
+  "estilo": { "tamanho": "media", "clima": "", "natureza": true, "noite": false, "cultura": true, "comunidade_br": true, "transporte": "bicicleta", "remoto": false },
+  "moradia": { "tipo": "wg", "mobiliado": true, "orcamento_eur": 500 },
+  "documentos": { "passaporte_validade": "", "certidoes": false, "antecedentes": false, "apostila": false, "traducao": false, "cnh": false },
+  "prioridades": { "custo": 8, "emprego": 8, "universidade": 5, "moradia": 6, "clima": 3, "comunidade": 4, "seguranca": 6, "cultura": 5, "pet": 0, "aeroporto": 5 },
+  "projeto": { "horas_dia": 1, "primeiro": "simulador" }
+}

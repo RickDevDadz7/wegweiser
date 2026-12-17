@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wegweiser/city-detail",
+  "title": "Cidade — Camada Detalhe",
+  "description": "Cidade pesquisada à mão. População, coordenadas e distâncias vêm da Camada Base pelo AGS (Amtlicher Gemeindeschlüssel, 8 dígitos).",
+  "type": "object",
+  "required": ["ags", "name", "state", "wg_room", "rent_m2", "housing_difficulty", "auslaenderbehoerde", "brazilian_community"],
+  "properties": {
+    "ags": { "type": "string", "pattern": "^[0-9]{8}$" },
+    "name": { "type": "string" },
+    "state": { "type": "string", "description": "Bundesland" },
+    "wg_room": { "$ref": "wegweiser/value", "description": "preço típico de quarto em WG (EUR/mês)" },
+    "rent_m2": { "$ref": "wegweiser/value", "description": "aluguel frio médio por m²" },
+    "housing_difficulty": { "$ref": "wegweiser/value" },
+    "auslaenderbehoerde": { "$ref": "wegweiser/value", "description": "prazos e dificuldade de agendamento" },
+    "brazilian_community": { "$ref": "wegweiser/value" },
+    "highlights": { "type": "array", "items": { "type": "string" } },
+    "highlights_source": { "type": "object" }
+  }
+}

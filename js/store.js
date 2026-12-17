@@ -1,0 +1,58 @@
+// Seu perfil e suas escolhas: ficam SÓ neste navegador (localStorage). Nada vai para servidor.
+const KEY = 'ww:profile', STATE = 'ww:state';
+
+export function emptyProfile() {
+  return {
+    version: 1,
+    pessoal: { idade: null, nacionalidades: ['BR'], cidadania_ue: false, estado_civil: '', dependentes: 0, parceiro_elegivel: false, saude: '', animais: { tem: false, descricao: '' } },
+    formacao: { nivel: '', curso: '', conclusao: '', reconhecido: 'nao_sei', experiencia_anos: null, area: '', portfolio: '' },
+    idiomas: { alemao: 'nenhum', alemao_meta: 'B1', ingles: '', certificados: '' },
+    objetivo: { rota: 'decidindo', chegada: '', aceita: '' },
+    financeiro: { reserva_brl: null, aporte_brl: null, crescimento_pct: 0, renda_brl: null, dividas_brl: null, ajuda_familia: '', risco: 'medio', bolsa: false, inflacao_pct: 4, buffer_pct: 10 },
+    estilo: { tamanho: 'tanto_faz', clima: '', natureza: false, noite: false, cultura: false, comunidade_br: false, transporte: '', remoto: false },
+    moradia: { tipo: 'wg', mobiliado: true, orcamento_eur: null },
+    documentos: { passaporte_validade: '', certidoes: false, antecedentes: false, apostila: false, traducao: false, cnh: false },
+    prioridades: { custo: 5, emprego: 5, universidade: 5, moradia: 5, clima: 5, comunidade: 5, seguranca: 5, cultura: 5, pet: 0, aeroporto: 5 },
+    projeto: { horas_dia: null, primeiro: '' },
+  };
+}
+
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+
+// mistura o salvo com o vazio (campos novos de versões futuras aparecem sem apagar nada)
+function merge(base, extra) {
+  if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return extra ?? base;
+  const out = { ...base };
+  for (const [k, v] of Object.entries(extra)) out[k] = base && typeof base[k] === 'object' && !Array.isArray(base[k]) && base[k] !== null ? merge(base[k], v) : v;
+  return out;
+}
+
+export const loadProfile = () => { const p = read(KEY, null); return p ? merge(emptyProfile(), p) : null; };
+export const saveProfile = p => localStorage.setItem(KEY, JSON.stringify(p));
+export const clearProfile = () => { localStorage.removeItem(KEY); localStorage.removeItem(STATE); };
+
+export const loadState = () => read(STATE, { done: {}, costs: {}, city: '11000000', route: '', compare: [], timeline: {}, block: 0 });
+export const saveState = s => localStorage.setItem(STATE, JSON.stringify(s));
+
+export function getPath(o, path) { return path.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o); }
+export function setPath(o, path, v) {
+  const ks = path.split('.'); let x = o;
+  ks.slice(0, -1).forEach(k => { if (x[k] == null || typeof x[k] !== 'object') x[k] = {}; x = x[k]; });
+  x[ks.at(-1)] = v;
+}
+
+export function exportProfile(p) {
+  const blob = new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'profile.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+export async function importProfile(file) {
+  const p = JSON.parse(await file.text());
+  if (!p || typeof p !== 'object' || !p.version) throw new Error('arquivo não parece um perfil do Wegweiser');
+  delete p._aviso;
+  const m = merge(emptyProfile(), p);
+  saveProfile(m);
+  return m;
+}

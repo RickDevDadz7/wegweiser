@@ -1,0 +1,30 @@
+{
+  "schema": "cost-items/1",
+  "notes": "Itens do Montador de custos. 'ref' aponta para um valor oficial (official.json); 'calc' é uma conta do motor; sem ref/calc o valor é seu (entrada manual), e fica marcado como dado incompleto até você preencher.",
+  "phases": { "antes": "Antes de ir (no Brasil)", "chegada": "Ao chegar", "mensal": "Todo mês na Alemanha" },
+  "items": [
+    { "id": "visto", "phase": "antes", "label": "Taxa do visto nacional", "ref": "visto_nacional" },
+    { "id": "comprovacao", "phase": "antes", "label": "Comprovação financeira (Sperrkonto / conta bloqueada, 12 meses)", "calc": "fundos_rota_x12", "kept": true, "notes": "Não é gasto: o dinheiro volta para você em parcelas mensais depois que chega. Mas precisa estar junto antes do visto." },
+    { "id": "traducoes", "phase": "antes", "label": "Traduções juramentadas (certidões, diplomas, histórico)", "user": true },
+    { "id": "apostilas", "phase": "antes", "label": "Apostilamento de documentos (cartório)", "user": true },
+    { "id": "exame_idioma", "phase": "antes", "label": "Exame de idioma (ex.: Goethe A1/B1)", "user": true },
+    { "id": "passagem", "phase": "antes", "label": "Passagem só de ida", "user": true },
+    { "id": "bagagem", "phase": "antes", "label": "Bagagem extra / envio de mudança", "user": true },
+    { "id": "seguro_viagem", "phase": "antes", "label": "Seguro de viagem/incoming para o início", "user": true, "notes": "Alguns vistos pedem seguro até começar o seguro alemão. Confira na sua rota." },
+    { "id": "kaution", "phase": "chegada", "label": "Kaution (caução)", "calc": "kaution", "notes": "Por lei, até 3 aluguéis frios. Aqui usamos o aluguel da cidade como aproximação (marcado como estimado)." },
+    { "id": "primeiro_aluguel", "phase": "chegada", "label": "Primeiro aluguel", "calc": "aluguel" },
+    { "id": "mobilia", "phase": "chegada", "label": "Móveis e coisas de casa", "user": true },
+    { "id": "sim", "phase": "chegada", "label": "Chip de celular (SIM) e primeiro mês", "user": true },
+    { "id": "aluguel", "phase": "mensal", "label": "Aluguel (quarto em WG ou apê)", "calc": "aluguel" },
+    { "id": "rundfunk", "phase": "mensal", "label": "Rundfunkbeitrag (taxa de rádio e TV)", "ref": "rundfunkbeitrag", "notes": "Um por moradia; em WG costuma ser dividida." },
+    { "id": "saude", "phase": "mensal", "label": "Seguro-saúde (Krankenkasse)", "ref": "seguro_saude_estudante", "routes": ["estudo"], "notes": "Para quem trabalha, a contribuição é uma porcentagem do salário: informe o seu." },
+    { "id": "saude_outros", "phase": "mensal", "label": "Seguro-saúde (Krankenkasse)", "user": true, "routes": ["chancenkarte", "ausbildung", "bluecard"] },
+    { "id": "transporte", "phase": "mensal", "label": "Deutschlandticket", "ref": "deutschlandticket", "notes": "Estudante costuma ter o Semesterticket incluído na taxa da faculdade." },
+    { "id": "comida", "phase": "mensal", "label": "Comida e mercado", "user": true },
+    { "id": "telefone", "phase": "mensal", "label": "Celular", "user": true },
+    { "id": "internet", "phase": "mensal", "label": "Internet de casa (parte sua)", "user": true },
+    { "id": "haftpflicht", "phase": "mensal", "label": "Haftpflicht (seguro de responsabilidade civil)", "user": true },
+    { "id": "lazer", "phase": "mensal", "label": "Lazer e imprevistos", "user": true },
+    { "id": "animal", "phase": "mensal", "label": "Animal de estimação (Hundesteuer, ração, veterinário)", "user": true, "if_profile": "pets" }
+  ]
+}

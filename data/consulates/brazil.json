@@ -1,0 +1,13 @@
+{
+  "schema": "consulates/1",
+  "notes": "Representações da Alemanha no Brasil. Qual posto atende o seu estado, o link de agendamento e o tempo de espera ainda não foram conferidos: veja em brasil.diplo.de.",
+  "posts": [
+    { "city": "Brasília", "type": "Embaixada", "source_id": "aa-vertretungen-brasilien", "retrieved_at": "2026-12-17", "confidence": "high" },
+    { "city": "São Paulo", "type": "Consulado-Geral", "source_id": "aa-vertretungen-brasilien", "retrieved_at": "2026-12-17", "confidence": "high", "notes": "Dúvidas de visto só por formulário de e-mail." },
+    { "city": "Rio de Janeiro", "type": "Consulado-Geral", "source_id": "aa-vertretungen-brasilien", "retrieved_at": "2026-12-17", "confidence": "high" },
+    { "city": "Porto Alegre", "type": "Consulado-Geral", "source_id": "aa-vertretungen-brasilien", "retrieved_at": "2026-12-17", "confidence": "high" },
+    { "city": "Recife", "type": "Consulado-Geral", "source_id": "aa-vertretungen-brasilien", "retrieved_at": "2026-12-17", "confidence": "high" }
+  ],
+  "appointment": { "value": "Atendimento presencial só com agendamento.", "source_id": "aa-vertretungen-brasilien", "retrieved_at": "2026-12-17", "confidence": "high", "verify_before_use": true },
+  "wait_time": { "value": null, "status": "unknown", "source_id": null, "retrieved_at": "2026-12-17", "confidence": "low", "notes": "Tempo de espera não publicado nas fontes lidas." }
+}

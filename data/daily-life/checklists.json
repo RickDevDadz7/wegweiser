@@ -1,0 +1,56 @@
+{
+  "schema": "checklists/1",
+  "notes": "Listas de tarefas. Itens com fonte mostram o link; itens sem fonte são passos práticos gerais, sem números.",
+  "lists": {
+    "documentos": {
+      "title": "Documentos (Brasil)",
+      "items": [
+        { "id": "passaporte", "text": "Passaporte válido para todo o período do visto (e mais um pouco)" },
+        { "id": "certidao", "text": "Certidão de nascimento (e de casamento, se for o caso) atualizada" },
+        { "id": "antecedentes", "text": "Certidão de antecedentes criminais (Polícia Federal), se a rota pedir" },
+        { "id": "diplomas", "text": "Diplomas e históricos (médio, técnico, superior)" },
+        { "id": "apostila", "text": "Apostilar no cartório os documentos que vão para a Alemanha" },
+        { "id": "traducao", "text": "Tradução juramentada para alemão dos documentos pedidos" },
+        { "id": "idioma", "text": "Certificado de idioma (Goethe, telc, ÖSD, TestDaF, IELTS…)" },
+        { "id": "cnh", "text": "CNH: ver regra de troca da carteira na Alemanha (dado ainda não conferido)" },
+        { "id": "vacinas", "text": "Carteira de vacinação em dia" }
+      ]
+    },
+    "mudanca": {
+      "title": "Mudança",
+      "items": [
+        { "id": "sperrkonto", "text": "Abrir a Sperrkonto (conta bloqueada) num provedor aceito e depositar o valor" },
+        { "id": "agendar", "text": "Agendar o visto no consulado responsável pelo seu estado", "source_id": "aa-vertretungen-brasilien" },
+        { "id": "seguro", "text": "Contratar o seguro exigido para a chegada" },
+        { "id": "moradia_temp", "text": "Reservar moradia temporária para as primeiras semanas (que aceite Anmeldung)" },
+        { "id": "passagem", "text": "Comprar a passagem depois do visto aprovado" },
+        { "id": "receita", "text": "Ver com contador a saída definitiva do país na Receita Federal" },
+        { "id": "banco_br", "text": "Avisar o banco brasileiro e organizar o envio de dinheiro" }
+      ]
+    },
+    "primeiras_semanas": {
+      "title": "Primeiras 2 semanas na Alemanha",
+      "items": [
+        { "id": "d1", "text": "Dia 1–2: chip de celular pré-pago e Deutschlandticket", "source_id": "breg-dticket" },
+        { "id": "d2", "text": "Dia 1–3: confirmar a Wohnungsgeberbestätigung (declaração do locador)" },
+        { "id": "d3", "text": "Até 2 semanas após mudar: Anmeldung (registro de residência) no Bürgeramt", "source_id": "bmg-17" },
+        { "id": "d4", "text": "Depois da Anmeldung: conta bancária alemã e liberação da Sperrkonto" },
+        { "id": "d5", "text": "Krankenkasse (seguro-saúde) ativa", "source_id": "tk-studierende" },
+        { "id": "d6", "text": "Cadastro no Rundfunkbeitrag (um por moradia)", "source_id": "rundfunk" },
+        { "id": "d7", "text": "Esperar a Steuer-ID (número fiscal) chegar pelo correio" },
+        { "id": "d8", "text": "Agendar a Ausländerbehörde para o título de residência, antes do visto vencer" },
+        { "id": "d9", "text": "Aprender a separação do lixo e o Pfand (depósito de garrafas)" },
+        { "id": "d10", "text": "Ruhezeiten: horários de silêncio do prédio (veja o regulamento da casa)" }
+      ]
+    },
+    "animais": {
+      "title": "Animais de estimação",
+      "incomplete": true,
+      "items": [
+        { "id": "a1", "text": "Regras de importação Brasil → UE (microchip, vacina antirrábica, exames, certificado oficial): AINDA NÃO CONFERIDAS em fonte oficial. Não use esta lista para decidir." },
+        { "id": "a2", "text": "Consultar o MAPA (Vigiagro) e a regra da UE antes de qualquer passo" },
+        { "id": "a3", "text": "Ver Hundesteuer (imposto de cão) e raças restritas na cidade escolhida" }
+      ]
+    }
+  }
+}
