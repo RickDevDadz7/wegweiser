@@ -26,6 +26,21 @@ export function salarioTipo(p) {
 }
 
 // row = objeto com os campos da base (ver toCity) + detalhe opcional
+// modo "qualquer emprego no começo": para quem chega sem formação (Working Holiday, Au-pair) e quer um emprego fácil de achar
+export function modoEntrada(p) {
+  const t = p?.objetivo?.trabalho_inicial;
+  if (t === 'qualquer') return true;
+  if (t === 'minha_area') return false;
+  return ['workingholiday', 'aupair'].includes(p?.objetivo?.rota); // sem resposta: Working Holiday e Au-pair começam com qualquer emprego
+}
+// salário mínimo por mês (bruto, tempo integral): o piso legal de qualquer emprego de entrada
+export function pisoMensal(p) {
+  if (!TAX?.mindestlohn_2026_h) return null;
+  const ch = String(p?.objetivo?.chegada || ''), v27 = ch >= '2027-01';
+  const h = (v27 ? TAX.mindestlohn_2027_h : TAX.mindestlohn_2026_h).value, sem = TAX.horas_integral_semana.value;
+  return { bruto: Math.round(h * sem * 52 / 12), hora: h, ano: v27 ? 2027 : 2026, sem };
+}
+
 // quanto a pessoa vai pagar de aluguel por mês nesta cidade, pelo tipo de moradia do perfil
 export function moradiaMes(c, p) {
   const tipo = p?.moradia?.tipo, ape = tipo === 'ape' || tipo === 'casa';
@@ -64,6 +79,21 @@ export const CRITERIA = {
   emprego: {
     label: 'Mercado de trabalho', weightKey: 'emprego',
     score: (c, p) => {
+      if (modoEntrada(p) && c.estrang_emp != null) {
+        // chegar e achar QUALQUER emprego: quanto estrangeiros conseguem emprego lá, vagas sem formação e desemprego baixo
+        const alq = c.desemprego;
+        const partes = [[0.40, clamp((c.estrang_emp - 35) / 30)], [0.25, c.helfer_vagas_pct == null ? null : clamp((c.helfer_vagas_pct - 14) / 13)],
+          [0.20, alq == null ? null : clamp((9 - alq) / 6)], [0.15, c.helfer_emp_pct == null ? null : clamp((c.helfer_emp_pct - 12) / 9)]].filter(x => x[1] != null);
+        const tot = partes.reduce((t, x) => t + x[0], 0);
+        let s = partes.reduce((t, x) => t + x[0] * x[1], 0) / tot, ti = '';
+        if (areaOf(p)?.id === 'ti' && c.ti_pct != null) { s = 0.85 * s + 0.15 * clamp((c.ti_pct - 1.5) / 5.5); ti = '; um pouco conta a parte de empregos em TI (você vai estudar Python)'; }
+        const nv = s >= 0.65 ? 'fácil' : s >= 0.45 ? 'razoável' : 'mais difícil';
+        return {
+          s,
+          why: `emprego de entrada, sem formação: ${dec(c.estrang_emp, 0)} de cada 100 estrangeiros em idade de trabalhar têm emprego com carteira no distrito (35 = zero, 65 = cheia); ${c.helfer_vagas_pct == null ? '' : `${dec(c.helfer_vagas_pct, 0)}% das vagas abertas não pedem formação; `}${alq == null ? '' : `desemprego ${dec(alq, 1)}%; `}${c.helfer_emp_pct == null ? '' : `${dec(c.helfer_emp_pct, 0)}% dos empregos são de nível ajudante `}(BBSR/INKAR 2023, BA)${ti}. Não mede o alemão que o emprego pede.`,
+          short: `emprego de entrada ${nv}: ${dec(c.estrang_emp, 0)}% dos estrangeiros empregados${c.helfer_vagas_pct == null ? '' : `, ${dec(c.helfer_vagas_pct, 0)}% das vagas sem formação`}`,
+        };
+      }
       const prox = c.gc_km == null ? null : clamp(1 - c.gc_km / 80);
       const alq = c.desemprego;
       const sd = alq == null ? null : clamp((12 - alq) / 9); // 3% = nota cheia, 12% = zero
@@ -108,17 +138,19 @@ export const CRITERIA = {
   salario: {
     label: 'Salário menos aluguel', weightKey: 'salario',
     score: (c, p) => {
-      const t = salarioTipo(p), sal = c[t.campo];
+      const piso = modoEntrada(p) ? pisoMensal(p) : null;
+      const t = piso ? { campo: '_piso', quem: 'de um emprego de entrada pelo salário mínimo', curto: 'mínimo', faixa: [2000, 2800], faixaLiq: [600, 1600] } : salarioTipo(p);
+      const sal = piso ? piso.bruto : c[t.campo];
       if (sal == null) return null;
       const mm = moradiaMes(c, p), al = mm?.eur ?? null;
       const liq = TAX ? liquido(sal, TAX, { semFilhos23: semFilhos23(p) }) : null;
       const base = liq ? liq.liquido : sal, [z, f] = liq ? t.faixaLiq : t.faixa; // abaixo de z = zero, acima de f = nota cheia
       const sobra = al == null ? base : base - al;
       const s = clamp((sobra - z) / (f - z));
-      const fonte = 'BBSR/INKAR, dados BA dez/2023';
+      const fonte = piso ? `salário mínimo de ${piso.ano}: ${dec(piso.hora, 2)} €/h × ${piso.sem} h por semana (Bundesregierung)` : 'BBSR/INKAR, dados BA dez/2023';
       return {
         s,
-        why: `salário mediano bruto no distrito ${t.quem}: ${fmt(sal)} €/mês (${fonte})${liq ? `, ~${fmt(liq.liquido)} € líquido (estimativa 2026: −${fmt(liq.social)} € de previdência, saúde e desemprego, −${fmt(liq.imposto)} € de imposto; solteiro, classe I)` : ''}${al == null ? ' (sem aluguel para descontar)' : ` menos ${mm.oque} (~${fmt(al)} €) = sobra ${fmt(sobra)} €`}. ${fmt(z)} € = zero, ${fmt(f)} € = nota cheia. É a mediana de quem já trabalha lá: no começo costuma ser menos.`,
+        why: `${piso ? 'piso legal' : 'salário mediano bruto no distrito'} ${t.quem}: ${fmt(sal)} €/mês (${fonte})${liq ? `, ~${fmt(liq.liquido)} € líquido (estimativa 2026: −${fmt(liq.social)} € de previdência, saúde e desemprego, −${fmt(liq.imposto)} € de imposto; solteiro, classe I)` : ''}${al == null ? ' (sem aluguel para descontar)' : ` menos ${mm.oque} (~${fmt(al)} €) = sobra ${fmt(sobra)} €`}. ${fmt(z)} € = zero, ${fmt(f)} € = nota cheia. ${piso ? 'É o mínimo da lei: muitos empregos de entrada pagam um pouco mais, e a diferença entre cidades vem quase toda do aluguel.' : 'É a mediana de quem já trabalha lá: no começo costuma ser menos.'}`,
         short: liq ? `salário ${t.curto} ~${fmt(sal)} € bruto (~${fmt(liq.liquido)} € líquido)${al == null ? '' : `, sobra ~${fmt(sobra)} € após aluguel`}`
           : `salário ${t.curto} ~${fmt(sal)} € bruto${al == null ? '' : `, sobra ~${fmt(sobra)} € após aluguel`}`,
       };
@@ -190,7 +222,7 @@ export const CRITERIA = {
 };
 
 // a Camada Detalhe preenche campos planejados da base (15 no total): quarto_wg, aluguel_m2, comunidade_brasileira
-export const PLANNED_FIELDS = 20;
+export const PLANNED_FIELDS = 21;
 export function detailCompleteness(c) {
   const base = c.completeness || 0;
   if (!c.detail) return base;
@@ -212,7 +244,8 @@ export function weightsOf(profile) {
   const w = {};
   for (const [id, cr] of Object.entries(CRITERIA)) {
     w[id] = cr.weightKey === '_tamanho' ? (['grande', 'media', 'pequena'].includes(profile?.estilo?.tamanho) ? 5 : 0)
-      : cr.weightKey === 'salario' && p.salario == null ? Math.max(+(p.custo ?? 5), +(p.emprego ?? 5))
+      : cr.weightKey === 'emprego' && modoEntrada(profile) ? Math.max(8, +(p.emprego ?? 5)) // quem chega sem formação: achar emprego é o ponto (mínimo 8)
+      : cr.weightKey === 'salario' && p.salario == null ? (modoEntrada(profile) ? Math.round(+(p.custo ?? 5) / 2) : Math.max(+(p.custo ?? 5), +(p.emprego ?? 5)))
       : cr.weightKey === 'transporte' && p.transporte == null ? (profile?.estilo?.transporte === 'carro' ? 2 : ['transporte', 'a_pe', 'bicicleta'].includes(profile?.estilo?.transporte) ? 7 : 4)
       : cr.weightKey === 'internacional' && p.internacional == null ? (profile?.estilo?.comunidade_br === true ? 6 : profile?.estilo?.comunidade_br === false ? 1 : 3)
       : +(p[cr.weightKey] ?? 5);

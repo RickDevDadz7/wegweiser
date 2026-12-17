@@ -42,6 +42,7 @@ export const BLOCKS = [
   { id: 'D', title: 'Objetivo', icon: '🧭', qs: [
     { p: 'objetivo.rota', l: 'O que pretende fazer?', t: 'choice', o: [['estudo', 'Estudar (Studienkolleg / faculdade)'], ['ausbildung', 'Ausbildung (formação paga)'], ['chancenkarte', 'Chancenkarte (procurar emprego)'], ['bluecard', 'Trabalhar com diploma (Blue Card)'], ['fachkraft', 'Trabalhar com formação reconhecida'], ['workingholiday', 'Working Holiday'], ['aupair', 'Au-pair'], ['sprachkurs', 'Curso de alemão lá'], ['selbststaendig', 'Abrir negócio / freelancer'], ['studienplatzsuche', 'Ir procurar faculdade lá'], ['ausbildungsplatzsuche', 'Ir procurar Ausbildung lá'], ['anerkennungspartnerschaft', 'Reconhecer o diploma trabalhando'], ['familia', 'Morar com cônjuge/família'], ['decidindo', 'Ainda estou decidindo']], ns: false, help: 'Não sabe qual combina? Marque "Ainda estou decidindo": a tela de Rotas mostra as mais perto do seu perfil.' },
     { p: 'objetivo.chegada', l: 'Quando quer chegar na Alemanha?', t: 'month', nsl: 'Ainda não sei', help: 'Sem data, o app não calcula quanto guardar por mês nem a linha do tempo (dá para pôr depois).' },
+    { p: 'objetivo.trabalho_inicial', l: 'Quando chegar, o que você quer?', t: 'choice', o: [['qualquer', 'Qualquer emprego que aparecer (para começar e juntar dinheiro)'], ['minha_area', 'Só emprego na minha área']], nsl: 'Ainda não sei', help: 'Com "qualquer emprego", o ranking procura onde estrangeiros conseguem emprego com mais facilidade e onde há vagas sem exigir formação, e conta o salário mínimo da lei. Sem resposta, vale "qualquer emprego" para Working Holiday e Au-pair.' },
     { p: 'objetivo.aceita', l: 'O que aceita fazer no começo?', t: 'text' },
     { p: 'objetivo.salario_desejado', l: 'Quanto quer ganhar por mês no começo (€ bruto, antes dos impostos)?', t: 'number', min: 0, max: 30000, nsl: 'Ainda não sei', help: 'O app compara com o salário mediano de quem tem a sua formação em cada cidade e com o salário mínimo de vistos como a Blue Card. Não muda a nota das cidades.' },
   ] },
@@ -80,7 +81,7 @@ export const BLOCKS = [
   ] },
   { id: 'I', title: 'Prioridades', icon: '⚖️', help: 'De 0 (não importa) a 10 (muito importante). Vira o peso do ranking de cidades.', qs: [
     { p: 'prioridades.custo', l: 'Custo baixo', t: 'range' },
-    { p: 'prioridades.emprego', l: 'Facilidade de arrumar emprego', t: 'range' },
+    { p: 'prioridades.emprego', l: 'Facilidade de arrumar emprego', t: 'range', help: 'Se você quer "qualquer emprego" ao chegar (Working Holiday e Au-pair), o app conta este peso como no mínimo 8.' },
     { p: 'prioridades.salario', l: 'Salário (o que sobra depois do aluguel)', t: 'range', help: 'Sem mexer aqui, vale o mesmo peso que o maior entre custo e emprego: cidade barata com salário baixo não ganha só por ser barata.' },
     { p: 'prioridades.transporte', l: 'Transporte público e serviços perto', t: 'range', help: 'Sem mexer aqui: peso 7 se você prefere ônibus, bicicleta ou ir a pé; 2 se prefere carro; 4 se não disse (bloco F).' },
     { p: 'prioridades.internacional', l: 'Ambiente internacional (muitos estrangeiros)', t: 'range', help: 'Sem mexer aqui: peso 6 se quer comunidade brasileira por perto, 1 se não quer, 3 se tanto faz (bloco F).' },

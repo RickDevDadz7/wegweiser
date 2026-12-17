@@ -410,3 +410,35 @@ test('rank: salScale reduz só a nota de salário (teste de sensibilidade)', asy
   assert.ok(c.final < a.final);
   setTaxes(null);
 });
+
+test('modo "qualquer emprego": Working Holiday usa emprego de entrada e salário mínimo da lei', async () => {
+  const { modoEntrada, pisoMensal, setTaxes } = await import('../js/engine/ranking.js');
+  assert.equal(modoEntrada({ objetivo: { rota: 'workingholiday' } }), true);
+  assert.equal(modoEntrada({ objetivo: { rota: 'workingholiday', trabalho_inicial: 'minha_area' } }), false);
+  assert.equal(modoEntrada({ objetivo: { rota: 'estudo' } }), false);
+  assert.equal(modoEntrada({ objetivo: { rota: 'chancenkarte', trabalho_inicial: 'qualquer' } }), true);
+  assert.equal(pisoMensal({}), null); // sem os valores carregados
+  setTaxes(ler('data/work/impostos.json').values);
+  assert.equal(pisoMensal({ objetivo: { chegada: '2026-09' } }).bruto, Math.round(13.9 * 40 * 52 / 12));
+  assert.equal(pisoMensal({ objetivo: { chegada: '2027-02' } }).bruto, Math.round(14.6 * 40 * 52 / 12));
+  const wh = { objetivo: { rota: 'workingholiday', chegada: '2027-06' }, formacao: { area_trabalho: 'ti' } };
+  const facil = { estrang_emp: 63, helfer_vagas_pct: 25, desemprego: 4, helfer_emp_pct: 18, ti_pct: 2 };
+  const dificil = { estrang_emp: 38, helfer_vagas_pct: 14, desemprego: 11, helfer_emp_pct: 12, ti_pct: 2 };
+  const a = CRITERIA.emprego.score(facil, wh), d = CRITERIA.emprego.score(dificil, wh);
+  assert.ok(a.s > 0.7 && d.s < 0.15 && a.short.includes('fácil'));
+  assert.ok(a.why.includes('Python'));
+  assert.equal(weightsOf(wh).emprego, 8); // mínimo 8 no modo de entrada
+  assert.equal(weightsOf({ ...wh, prioridades: { emprego: 10 } }).emprego, 10);
+  assert.equal(weightsOf({ objetivo: { rota: 'estudo' } }).emprego, 5);
+  const s = CRITERIA.salario.score({ aluguel_novo: 9, wg_est: 400 }, wh);
+  assert.ok(s.why.includes('piso legal') && s.why.includes('Bundesregierung'));
+  setTaxes(null);
+});
+
+test('base: emprego de entrada em quase todos os distritos', () => {
+  const b = ler('data/cities/base.json'), f = b.fields;
+  for (const c of ['estrang_emp', 'helfer_vagas_pct', 'helfer_emp_pct']) {
+    const i = f.indexOf(c); assert.ok(i > 0 && b.rows.filter(r => r[i] != null).length > 10700, c);
+    assert.equal(b.field_meta[c].source_id, 'inkar-bbsr');
+  }
+});

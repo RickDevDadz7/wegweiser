@@ -48,7 +48,7 @@ Q_UNIS = '''SELECT DISTINCT ?u ?uLabel ?coord WHERE {
 
 # campos planejados por município (o completeness conta sobre todos eles)
 CAMPOS_PLANEJADOS = ['populacao', 'area', 'coordenadas', 'urbanizacao', 'cidade_grande', 'aeroporto',
-                     'universidade', 'aluguel_m2', 'quarto_wg', 'clima', 'desemprego', 'servicos', 'aluguel_novo', 'transporte', 'estrangeiros',
+                     'universidade', 'aluguel_m2', 'quarto_wg', 'clima', 'desemprego', 'servicos', 'aluguel_novo', 'transporte', 'estrangeiros', 'emprego_entrada',
                      'internet', 'transporte', 'comunidade_brasileira', 'salario', 'ti_emprego']
 
 
@@ -164,7 +164,7 @@ def main():
         datas['bst'] = date.fromtimestamp(os.path.getmtime(os.path.join(CACHE, 'bst', 'empregos.json'))).isoformat()
         print('empregos:', len(emp['kreise']), 'distritos | faltam:', emp['faltam'])
     ink = {}
-    for g in ('236', '241', '242', '111', '58', '143', '356_GEM', '357_GEM', '368_GEM', '360_GEM', '362_GEM', '553_GEM'):
+    for g in ('236', '241', '242', '111', '58', '143', '31', '89', '70', '356_GEM', '357_GEM', '368_GEM', '360_GEM', '362_GEM', '553_GEM'):
         f = os.path.join(CACHE, 'inkar', g + '.json')
         if os.path.exists(f):
             ink[g] = json.load(open(f))
@@ -211,7 +211,7 @@ def main():
                     'desemprego': (alo.get(m['kreis']) or (None,))[0] is not None,
                     'salario': kv('236', m['kreis']) is not None, 'ti_emprego': kv('111', m['kreis']) is not None,
                     'aluguel_novo': kv('58', m['kreis']) is not None, 'transporte': gv('368', m['ags']) is not None,
-                    'estrangeiros': kv('143', m['kreis']) is not None})
+                    'estrangeiros': kv('143', m['kreis']) is not None, 'emprego_entrada': kv('70', m['kreis']) is not None})
         comp = round(100 * sum(tem.values()) / len(CAMPOS_PLANEJADOS))
         linhas.append([m['ags'], m['nome'], m['uf'], m['kreis'], m['pop'], m['area'], m['dens'],
                        m['lat'], m['lon'], m['urb'],
@@ -224,6 +224,7 @@ def main():
                        (alo.get(m['kreis']) or (None,))[0],
                        kv('236', m['kreis']), kv('241', m['kreis']), kv('242', m['kreis']), kv('111', m['kreis'], 1),
                        novo(m), kv('58', m['kreis']), kv('143', m['kreis'], 1),
+                       kv('70', m['kreis'], 1), kv('31', m['kreis'], 1), kv('89', m['kreis'], 1),
                        gv('356', m['ags']), gv('357', m['ags']), gv('368', m['ags']), gv('360', m['ags']), gv('362', m['ags']), gv('553', m['ags']),
                        comp])
 
@@ -238,7 +239,7 @@ def main():
                    'gc_nome', 'gc_km', 'aero_iata', 'aero_km', 'uni_km', 'uni_25km',
                    't_ano', 't_jan', 't_jul', 'sol_h', 'chuva_mm', 'dias_quentes', 'dias_geada', 'clima_estacao', 'clima_km',
                    'aluguel_m2', 'aluguel_n', 'desemprego', 'salario_med', 'salario_tec', 'salario_acad', 'ti_pct',
-                   'aluguel_novo', 'aluguel_novo_kreis', 'estrang_pct', 'ice_min', 'polo_min', 'onibus_pct', 'mercado_pct', 'medico_pct', 'internet_pct',
+                   'aluguel_novo', 'aluguel_novo_kreis', 'estrang_pct', 'estrang_emp', 'helfer_vagas_pct', 'helfer_emp_pct', 'ice_min', 'polo_min', 'onibus_pct', 'mercado_pct', 'medico_pct', 'internet_pct',
                    'completeness'],
         'field_meta': {
             'ags': {**fonte_gv, 'unit': 'Amtlicher Gemeindeschlüssel'},
@@ -305,6 +306,13 @@ def main():
                                             'O INKAR publica em euros inteiros.'},
             'estrang_pct': {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'high', 'unit': '% da população',
                             'notes': f'Estrangeiros no DISTRITO ({ink.get("143", {}).get("ano")}). Sinal de ambiente internacional; não conta brasileiros.'},
+            'estrang_emp': {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'high',
+                            'unit': 'empregados com carteira por 100 estrangeiros em idade de trabalhar',
+                            'notes': f'DISTRITO, {ink.get("70", {}).get("ano")}. Mostra o quanto estrangeiros conseguem emprego formal lá: quanto maior, mais fácil entrar no mercado. Inclui quem vive na Alemanha há anos.'},
+            'helfer_vagas_pct': {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'medium', 'unit': '% das vagas abertas',
+                                 'notes': f'DISTRITO, {ink.get("31", {}).get("ano")}. Parte das vagas abertas na BA que não pedem formação (nível Helfer). É uma parcela, não a quantidade de vagas.'},
+            'helfer_emp_pct': {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'high', 'unit': '% dos empregos com carteira',
+                               'notes': f'DISTRITO, {ink.get("89", {}).get("ano")}. Parte dos empregos no local de trabalho que são de nível ajudante (sem formação).'},
             **{k: {'source_id': 'inkar-bbsr', 'retrieved_at': datas.get('inkar'), 'confidence': 'medium', 'estimated': True, 'unit': u,
                    'notes': f'{q} (BBSR/INKAR, por município, {ink.get(g + "_GEM", {}).get("ano")}).'}
                for k, g, u, q in (('ice_min', '356', 'minutos de carro', 'Tempo médio de carro até a estação de trem rápido (IC/ICE) mais próxima'),

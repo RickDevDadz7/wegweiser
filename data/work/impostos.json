@@ -100,6 +100,31 @@
    "source_id": "solzg-3",
    "retrieved_at": "2026-12-17",
    "confidence": "high"
+  },
+  "mindestlohn_2026_h": {
+   "label": "Salário mínimo legal por hora (até 31/12/2026)",
+   "value": 13.9,
+   "unit": "€ brutos por hora",
+   "source_id": "breg-mindestlohn",
+   "retrieved_at": "2026-12-17",
+   "confidence": "high"
+  },
+  "mindestlohn_2027_h": {
+   "label": "Salário mínimo legal por hora (a partir de 1º/1/2027)",
+   "value": 14.6,
+   "unit": "€ brutos por hora",
+   "source_id": "breg-mindestlohn",
+   "retrieved_at": "2026-12-17",
+   "confidence": "high"
+  },
+  "horas_integral_semana": {
+   "label": "Horas por semana de um emprego de tempo integral (premissa do app)",
+   "value": 40,
+   "unit": "horas por semana",
+   "source_id": "destatis-verdienste-abr2025",
+   "retrieved_at": "2026-12-17",
+   "confidence": "medium",
+   "notes": "A semana paga média em tempo integral é de 39,1 h (Destatis, abril/2025); o app usa 40 h para a conta."
   }
  },
  "tarifa": {

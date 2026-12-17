@@ -5,7 +5,7 @@ import { scenarios, simulate, toDate } from './engine/savings.js';
 import { buildCosts } from './engine/costs.js';
 import { setJobs, areaOf, jobsFor, jobsMeta } from './engine/jobs.js';
 import { fitWg, estimateWg } from './engine/wgestimate.js';
-import { salarioTipo, setTaxes, semFilhos23 } from './engine/ranking.js';
+import { salarioTipo, setTaxes, semFilhos23, modoEntrada, pisoMensal } from './engine/ranking.js';
 import { liquido } from './engine/netto.js';
 import { rank, CRITERIA, RELIABLE_MIN, toCity, scoreCity, detailCompleteness, reasons } from './engine/ranking.js';
 import { recommend, CEFR } from './engine/routes.js';
@@ -273,22 +273,25 @@ views.plano.after = async () => {
   if (el && !S.cityChosen) el.innerHTML = `<a href="#cidade/${best.city.ags}">${esc(best.city.nome.split(',')[0])}</a> · nota ${Math.round(best.final * 100)}`;
   const ags = S.cityChosen ? S.city : best.city.ags, row = b.rows.find(r => r[0] === ags);
   if (row) {
-    const c = toCity(b.fields, row), t = salarioTipo(prof), sal = c[t.campo], li = $('#salrow');
+    const c = toCity(b.fields, row), entrada = modoEntrada(prof) ? pisoMensal(prof) : null;
+    const t = entrada ? { quem: 'de um emprego de entrada' } : salarioTipo(prof), sal = entrada ? entrada.bruto : c[t.campo], li = $('#salrow');
     const quarto = plan().costs.linhas.find(l => l.id === 'aluguel')?.eur;
     if (li && sal != null) {
       li.hidden = false;
+      $('#salrow span').textContent = entrada ? 'Salário no começo' : 'Salário lá';
       const lq = liquido(sal, D.impostos?.values, { semFilhos23: semFilhos23(prof) });
             $('#salval').textContent = lq ? `~${eur(lq.liquido)} líquido/mês` : `~${eur(sal)} bruto/mês`;
-      $('#salwhy').innerHTML = `${eur(sal)} bruto: mediana ${esc(t.quem)} no distrito (BBSR/INKAR, dez/2023)${lq ? `. Líquido estimado: −${eur(lq.social)} de previdência, saúde e desemprego, −${eur(lq.imposto)} de imposto (2026, solteiro, classe I, sem igreja; ${src('estg-32a')})` : ''}${quarto ? ` · menos o quarto (~${eur(quarto)}) sobram ~${eur((lq ? lq.liquido : sal) - quarto)}${lq ? '' : ' antes dos impostos'}` : ''}. Quem está chegando costuma ganhar menos que a mediana.${desejoTxt(prof, sal)}${setorTxt(prof) ? `<br>${setorTxt(prof)}` : ''}`;
+      $('#salwhy').innerHTML = `${eur(sal)} bruto: ${entrada ? `salário mínimo da lei de ${entrada.ano} (${eur(entrada.hora, 2)}/h, ${entrada.sem} h por semana). Muitos empregos de entrada pagam um pouco mais. ${src('breg-mindestlohn')}` : `mediana ${esc(t.quem)} no distrito (BBSR/INKAR, dez/2023)`}${lq ? `. Líquido estimado: −${eur(lq.social)} de previdência, saúde e desemprego, −${eur(lq.imposto)} de imposto (2026, solteiro, classe I, sem igreja; ${src('estg-32a')})` : ''}${quarto ? ` · menos o quarto (~${eur(quarto)}) sobram ~${eur((lq ? lq.liquido : sal) - quarto)}${lq ? '' : ' antes dos impostos'}` : ''}. ${entrada ? '' : 'Quem está chegando costuma ganhar menos que a mediana.'}${desejoTxt(prof, sal)}${setorTxt(prof) ? `<br>${entrada ? '<b>Mais para a frente, quando você tiver a formação:</b> ' : ''}${setorTxt(prof)}` : ''}`;
     }
   }
   if (w && !S.cityChosen) {
     const m = reasons(best), perto = top.filter(x => best.final - x.final <= 0.03);
     // teste: quem continua no topo se o salário de quem chega for 20% menor que a mediana (não é dado, é um "e se")
-    const duro = new Set(rank(b, prof, { detail: D.detailByAgs, limit: 10, wgFit: wgFit(), salScale: 0.8 }).items.map(x => x.city.ags));
+    const entrada = modoEntrada(prof); // no modo "qualquer emprego" o salário é o mínimo da lei: não há o que reduzir
+    const duro = new Set(entrada ? [] : rank(b, prof, { detail: D.detailByAgs, limit: 10, wgFit: wgFit(), salScale: 0.8 }).items.map(x => x.city.ags));
     const firmes = perto.filter(x => duro.has(x.city.ags)).map(x => x.city.nome.split(',')[0]);
     w.innerHTML = `a que mais combina com você entre as 10.943 cidades: ${m.pros.map(esc).join(', ')}${m.cons.length ? ` · contra: ${m.cons.map(esc).join(', ')}` : ''}.`
-      + (perto.length > 1 ? `<br><b>Não é uma vencedora clara:</b> ${perto.length} cidades ficam a até 3 pontos da primeira (${perto.slice(0, 4).map(x => esc(x.city.nome.split(',')[0])).join(', ')}${perto.length > 4 ? ` e mais ${perto.length - 4}` : ''}). Use como lista curta e compare as vagas e os quartos que você achar de verdade. ${firmes.length === perto.length ? 'Mesmo se o salário de quem chega for 20% menor que a mediana, todas continuam no topo.' : firmes.length ? `Se o salário de quem chega for 20% menor que a mediana, continuam no topo: ${firmes.slice(0, 4).map(esc).join(', ')}${firmes.length > 4 ? ` e mais ${firmes.length - 4}` : ''}.` : 'Se o salário de quem chega for 20% menor que a mediana, o topo muda.'} <a href="#cidades">Ver a lista</a>` : '');
+      + (perto.length > 1 ? `<br><b>Não é uma vencedora clara:</b> ${perto.length} cidades ficam a até 3 pontos da primeira (${perto.slice(0, 4).map(x => esc(x.city.nome.split(',')[0])).join(', ')}${perto.length > 4 ? ` e mais ${perto.length - 4}` : ''}). Use como lista curta e compare as vagas e os quartos que você achar de verdade. ${entrada ? 'Aqui a diferença vem do emprego de entrada, do aluguel e do transporte.' : firmes.length === perto.length ? 'Mesmo se o salário de quem chega for 20% menor que a mediana, todas continuam no topo.' : firmes.length ? `Se o salário de quem chega for 20% menor que a mediana, continuam no topo: ${firmes.slice(0, 4).map(esc).join(', ')}${firmes.length > 4 ? ` e mais ${firmes.length - 4}` : ''}.` : 'Se o salário de quem chega for 20% menor que a mediana, o topo muda.'} <a href="#cidades">Ver a lista</a>` : '');
   }
 };
 
@@ -304,7 +307,8 @@ views.cidades = () => sign('Cidades', 'As 10.943 cidades da Alemanha, da que mai
   card(`<details class="como"><summary>Como a nota é feita (toque para ver)</summary><ul>
     <li><b>Nota de 0 a 100</b> = o quanto a cidade combina com o que <b>você</b> marcou como importante na entrevista (bloco I).</li>
     <li><b>Custo de moradia</b>: aluguel de <b>contrato novo</b> por m² (anúncios do distrito, BBSR/INKAR 2024, ajustado pelo município com o Zensus 2022). Se você marcou o tipo de moradia e o orçamento (bloco G), a nota cai quando o quarto ou o apê passa do orçamento.</li>
-    <li><b>Mercado de trabalho</b>: se você marcou a <b>área de trabalho</b> (bloco B), conta quantas pessoas foram contratadas nessa área no distrito e na região em 12 meses (Agência Federal de Emprego, BA). Sem área, ou sem esse dado no distrito: desemprego do distrito (nov/2026) e distância até uma cidade de 100 mil+.</li>
+    <li><b>Emprego de entrada</b> (Working Holiday e Au-pair, ou se você marcou "qualquer emprego" no bloco D): conta quantos estrangeiros em idade de trabalhar têm emprego com carteira no distrito, a parte das vagas que não pede formação e o desemprego. O salário vira o <b>mínimo da lei</b> (13,90 €/h em 2026; 14,60 € em 2027) menos o aluguel. Não mede o alemão que o emprego pede.</li>
+    <li><b>Mercado de trabalho</b> (para quem quer trabalhar na área): se você marcou a <b>área de trabalho</b> (bloco B), conta quantas pessoas foram contratadas nessa área no distrito e na região em 12 meses (Agência Federal de Emprego, BA). Sem área, ou sem esse dado no distrito: desemprego do distrito (nov/2026) e distância até uma cidade de 100 mil+.</li>
     <li><b>Salário menos aluguel</b>: salário mediano bruto do distrito para a sua formação (técnico/Ausbildung, diploma ou todos), menos o aluguel que você vai pagar (quarto em WG ou apê de 40 m², pelo bloco G). Cidade barata com salário baixo não ganha só por ser barata. Fonte: BBSR/INKAR com dados da BA (dez/2023).</li>
     <li><b>TI</b>: se a sua área é TI, conta a parte dos empregos do distrito em TI e serviços científicos (BBSR/INKAR, 2023), em todos os 400 distritos.</li>
     <li><b>Clima</b>: médias de 1991–2020 do serviço de meteorologia (DWD), da estação mais perto. Conta o que você marcou na entrevista (inverno menos frio, sol ou neve).</li>
@@ -361,6 +365,8 @@ views.cidade.after = async (ags) => {
       ${lin('Salário mediano no distrito (bruto/mês)', c.salario_med == null ? '<span class="badge warn">dado incompleto</span>' : `${eur(c.salario_med)} todos · ${c.salario_tec == null ? '—' : eur(c.salario_tec)} com formação técnica · ${c.salario_acad == null ? '—' : eur(c.salario_acad)} com diploma`, fm.salario_med)}
       ${setorTxt(P || null) ? `<li><span>Sua área no país</span><b class="small">${setorTxt(P)}</b></li>` : ''}
       ${lin('Empregos em TI e ciências', c.ti_pct == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.ti_pct, 1)}% dos empregos do distrito`, fm.ti_pct)}
+      ${lin('Estrangeiros com emprego (por 100 em idade de trabalhar)', c.estrang_emp == null ? '<span class="badge warn">dado incompleto</span>' : nf(c.estrang_emp, 1), fm.estrang_emp)}
+      ${lin('Vagas abertas sem exigir formação', c.helfer_vagas_pct == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.helfer_vagas_pct, 1)}% das vagas`, fm.helfer_vagas_pct)}
       ${lin('Estrangeiros no distrito', c.estrang_pct == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.estrang_pct, 1)}% da população`, fm.estrang_pct)}
       ${lin('Desemprego no distrito', c.desemprego == null ? '<span class="badge warn">dado incompleto</span>' : `${nf(c.desemprego, 1)}% (média do estado: ${nf(b.desemprego_uf?.valores?.[c.uf], 1)}%)`, fm.desemprego)}</ul>
       <p class="small muted">O aluguel do Zensus é a média dos contratos que já existiam em 2022. O de contrato novo vem de anúncios do distrito (BBSR) e é o mais perto do que você vai pagar ao alugar agora.</p>`) +
@@ -400,6 +406,7 @@ views.comparar.after = async () => {
     ${lin('Salário mediano (bruto)', x => (x.c.salario_med == null ? '—' : `${eur(x.c.salario_med)}<br><small>técnico ${x.c.salario_tec == null ? '—' : eur(x.c.salario_tec)}</small>`))}
     ${lin('Empregos em TI', x => (x.c.ti_pct == null ? '—' : nf(x.c.ti_pct, 1) + '%'))}
     ${lin('Ônibus/trem perto', x => (x.c.onibus_pct == null ? '—' : nf(x.c.onibus_pct) + '%'))}${lin('Trem rápido (IC/ICE)', x => (x.c.ice_min == null ? '—' : `~${nf(x.c.ice_min)} min`))}
+    ${lin('Estrangeiros empregados', x => (x.c.estrang_emp == null ? '—' : nf(x.c.estrang_emp, 0) + ' em 100'))}${lin('Vagas sem formação', x => (x.c.helfer_vagas_pct == null ? '—' : nf(x.c.helfer_vagas_pct, 0) + '%'))}
     ${lin('Estrangeiros', x => (x.c.estrang_pct == null ? '—' : nf(x.c.estrang_pct, 1) + '%'))}
     ${lin('Desemprego (distrito)', x => (x.c.desemprego == null ? '—' : nf(x.c.desemprego, 1) + '%'))}
     ${lin('Janeiro / julho', x => (x.c.t_jan == null ? '—' : `${nf(x.c.t_jan, 1)} / ${nf(x.c.t_jul, 1)} °C`))}${lin('Sol por ano', x => (x.c.sol_h == null ? '—' : nf(x.c.sol_h) + ' h'))}

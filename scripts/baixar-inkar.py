@@ -7,6 +7,9 @@
   58  Angebotsmieten (Wiedervermietung inserierter Wohnungen)       aluguel de anúncio = contrato novo, €/m²
   143 Ausländeranteil                                               % de estrangeiros na população
   30/29 Offene Stellen Fachkraft / Spezialist                        vagas abertas na BA por nível
+  31  Offene Stellen Helfer                                         % das vagas abertas que não pedem formação
+  89  Beschäftigte Helfer                                          % dos empregos que são de nível ajudante
+  70  Beschäftigtenquote Ausländer                                 empregados com carteira por 100 estrangeiros em idade de trabalhar
   Por município (GEM):
   356 Pkw-Fahrzeit zum nächsten IC/ICE-Bahnhof                      minutos de carro até estação de trem rápido
   357 Pkw-Fahrzeit zum nächsten Oberzentrum                         minutos até a cidade-polo
@@ -28,6 +31,7 @@ CROSS = os.path.join(RAIZ, 'scripts', 'certs', 'godaddy-tls-root-r1-cross-g2.pem
 CROSS_SHA256 = '7BCB0F2F2D1031A6AF8D61BAA835D2835A3B8BCC26D94A3B048B1655FB81298C'
 B = 'https://www.inkar.de/'
 GRUPOS = [('236', 'KRE'), ('241', 'KRE'), ('242', 'KRE'), ('111', 'KRE'), ('58', 'KRE'), ('143', 'KRE'), ('30', 'KRE'), ('29', 'KRE'),
+          ('31', 'KRE'), ('89', 'KRE'), ('70', 'KRE'),
           ('356', 'GEM'), ('357', 'GEM'), ('368', 'GEM'), ('360', 'GEM'), ('362', 'GEM'), ('553', 'GEM')]
 
 

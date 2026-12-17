@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0 — 2026-12-17
+- feat: modo **"qualquer emprego no começo"** para quem chega sem formação (Working Holiday e Au-pair entram nele sozinhos; nas outras rotas é uma pergunta nova no bloco D). O ranking deixa de procurar cidade para TI e procura onde é mais fácil começar:
+  - quantos estrangeiros em idade de trabalhar têm emprego com carteira no distrito (BBSR/INKAR 2023);
+  - que parte das vagas abertas não pede formação (BA via INKAR);
+  - desemprego e parte dos empregos de nível ajudante.
+  Quem vai estudar TI depois ainda ganha um pequeno peso (15%) pelos empregos de TI.
+- feat: o salário desse modo é o **salário mínimo da lei** (13,90 €/h em 2026; 14,60 €/h a partir de 1º/1/2027, pela data de chegada do perfil), 40 h por semana, em líquido, menos o quarto. O peso do emprego é no mínimo 8 e o do salário cai pela metade, para não contar o aluguel duas vezes.
+- feat: página da cidade e comparação mostram estrangeiros empregados e vagas sem formação.
+- feat: o Plano deixa claro, nesse modo, que o salário é o mínimo e mostra o salário da área só "mais para a frente".
+- data: 3 indicadores novos do INKAR por distrito (400): emprego de estrangeiros, vagas sem formação e empregos de ajudante.
+- test: 43 testes.
+
 ## 0.6.1 — 2026-12-17
 - feat: o Plano e o Painel avisam quando o topo é um **empate** (cidades a até 3 pontos da primeira) e dizem quais continuam no topo se o salário de quem chega for 20% menor que a mediana. É um teste de "e se", não um dado.
 - test: 41 testes.
